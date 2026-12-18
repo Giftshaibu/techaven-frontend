@@ -25,6 +25,7 @@ export function ImageStage({
   position = "center",
   sizes,
   priority = false,
+  fetchPriority,
   fit = "contain",
   imageClassName,
 }: {
@@ -38,6 +39,7 @@ export function ImageStage({
   position?: string | undefined;
   sizes?: string | undefined;
   priority?: boolean | undefined;
+  fetchPriority?: "high" | "auto" | "low" | undefined;
   fit?: "contain" | "cover" | undefined;
   imageClassName?: string | undefined;
 }) {
@@ -83,7 +85,7 @@ export function ImageStage({
           alt={alt}
           sizes={sizes}
           loading={priority ? "eager" : "lazy"}
-          fetchPriority={priority ? "high" : "auto"}
+          fetchPriority={fetchPriority ?? (priority ? "high" : "auto")}
           decoding="async"
           onLoad={() => setLoadedSrc(src ?? null)}
           onError={() => {

@@ -173,7 +173,7 @@ function CategoryPage() {
         <div className="pt-8">
           {shown.length ? (
             <>
-              <ProductGrid products={shown.slice(0, 8)} />
+              <ProductGrid products={shown.slice(0, 8)} priority />
               <PromotionSlot
                 placement="category_inline_1"
                 promotions={promotions}

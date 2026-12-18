@@ -23,6 +23,6 @@ export function FilteredProductGrid({ products }: { products: Product[] }) {
         <option value="price-desc">Price: high to low</option><option value="rating">Top rated</option>
       </select>} />
     </div>
-    {visible.length ? <ProductGrid products={visible} /> : <p className="py-8 text-sm text-muted-foreground">No products match these filters.</p>}
+    {visible.length ? <ProductGrid products={visible} priority /> : <p className="py-8 text-sm text-muted-foreground">No products match these filters.</p>}
   </>;
 }

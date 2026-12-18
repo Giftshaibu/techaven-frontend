@@ -9,11 +9,14 @@ export function ProductGrid({
   columns = 4,
   promo,
   promoAfter = 8,
+  priority = false,
 }: {
   products: Product[];
   columns?: 3 | 4;
   promo?: Promo | undefined;
   promoAfter?: number;
+  /** Eagerly load the first mobile row only for the initial page grid. */
+  priority?: boolean;
 }) {
   const before = promo ? products.slice(0, promoAfter) : products;
   const after = promo ? products.slice(promoAfter) : [];
@@ -25,12 +28,22 @@ export function ProductGrid({
         columns === 4 ? "lg:grid-cols-4 2xl:grid-cols-5" : "lg:grid-cols-3",
       )}
     >
-      {before.map((p) => (
-        <ProductCard key={p.slug} product={p} />
+      {before.map((p, index) => (
+        <ProductCard
+          key={p.slug}
+          product={p}
+          priority={priority && index < 2}
+          fetchPriority={priority && index === 0 ? "high" : "auto"}
+        />
       ))}
       {promo ? <InlinePromo promo={promo} /> : null}
-      {after.map((p) => (
-        <ProductCard key={p.slug} product={p} />
+      {after.map((p, index) => (
+        <ProductCard
+          key={p.slug}
+          product={p}
+          priority={priority && before.length + index < 2}
+          fetchPriority={priority && before.length + index === 0 ? "high" : "auto"}
+        />
       ))}
     </div>
   );

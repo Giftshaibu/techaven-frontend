@@ -13,9 +13,13 @@ import { cn } from "@/lib/utils";
 export function ProductCard({
   product,
   compact = false,
+  priority = false,
+  fetchPriority,
 }: {
   product: Product | CatalogProduct;
   compact?: boolean;
+  priority?: boolean;
+  fetchPriority?: "high" | "auto";
 }) {
   const catalogProduct = product as CatalogProduct;
   const discount = discountPercent(product);
@@ -44,6 +48,8 @@ export function ProductCard({
             src={catalogProduct.imageUrl}
             alt={product.name}
             ratio="square"
+            priority={priority}
+            fetchPriority={fetchPriority}
             imageClassName="transition-transform duration-300 motion-reduce:transition-none group-hover:scale-[1.025]"
           />
         </Link>
