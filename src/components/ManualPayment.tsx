@@ -1,3 +1,5 @@
+import { buttonVariants } from "@/components/ui/button";
+import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
 import { Icon } from "@/components/Icon";
 import { ImageStage } from "@/components/ImageStage";
 import { TechavenLoader } from "@/components/TechavenLoader";
@@ -280,9 +282,9 @@ export function ManualPayment({
                       window.clearTimeout(handoff.current);
                       setOpening(false);
                     }}
-                    className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-brand-700 underline"
+                    className={buttonVariants({ className: "mt-2" })}
                   >
-                    Open WhatsApp
+                    <WhatsAppIcon /> Open WhatsApp
                   </a>
                 )}
               </div>
@@ -345,10 +347,8 @@ export function ManualPayment({
         </p>
       )}
       {(!copied || latest?.status === "pending_review") && whatsappLink && (
-        <a
-          href={whatsappLink}
-          className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-brand-700 underline"
-        >
+        <a href={whatsappLink} className={buttonVariants({ className: "mt-3" })}>
+          <WhatsAppIcon />
           {latest?.status === "pending_review" ? "Send proof on WhatsApp" : "Open WhatsApp"}
         </a>
       )}

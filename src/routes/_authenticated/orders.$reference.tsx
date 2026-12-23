@@ -1,3 +1,5 @@
+import { AllOrdersLink, OrderDate, OrderStatuses } from "@/components/OrderSummary";
+import { Button } from "@/components/ui/button";
 import { ImageStage } from "@/components/ImageStage";
 import { PageLoader } from "@/components/TechavenLoader";
 import { useEffect, useState } from "react";
@@ -9,6 +11,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 
 import { Icon } from "@/components/Icon";
 import { formatMwk } from "@/data/catalog";
+import { TechavenApiError } from "@/integrations/techaven/client";
 import { cancelOrder, getOrder } from "@/integrations/techaven/customer";
 import { productSlugFromApiId } from "@/lib/catalog-api";
 
@@ -55,8 +58,26 @@ function OrderPage() {
 
   if (order.isLoading) {
     return (
-      <section className="shell">
-        <PageLoader messages={["Loading your order", "Checking payment status", "Tracking delivery"]} />
+      <section className="shell py-8">
+        <AllOrdersLink />
+        <PageLoader
+          messages={["Loading your order", "Checking payment status", "Tracking delivery"]}
+        />
+      </section>
+    );
+  }
+
+  if (order.isError && !(order.error instanceof TechavenApiError && order.error.status === 404)) {
+    return (
+      <section className="shell py-8">
+        <AllOrdersLink />
+        <h1 className="text-2xl font-bold">Order could not load</h1>
+        <p role="alert" className="mt-2 text-sm">
+          Check your connection and try again.
+        </p>
+        <Button variant="outline" className="mt-4" onClick={() => void order.refetch()}>
+          Retry
+        </Button>
       </section>
     );
   }
@@ -64,6 +85,7 @@ function OrderPage() {
   if (!order.data) {
     return (
       <section className="shell py-14">
+        <AllOrdersLink />
         <div className="mx-auto max-w-md rounded-3xl bg-surface p-10 text-center">
           <h1 className="text-2xl font-extrabold text-ink-800">Order not found</h1>
           <p className="mt-2 text-sm text-muted-foreground">
@@ -88,60 +110,115 @@ function OrderPage() {
     (data as { shipping_phone?: string }).shipping_phone ??
     "your phone";
 
-  const actions = <footer className="mt-6 border-t border-border pt-4">
-    <div className="flex flex-wrap justify-center gap-2">
-      <Link to="/account/orders" className="rounded-lg border border-border px-4 py-2 text-sm font-semibold">See all orders</Link>
-      <Link to="/deals" className="rounded-lg border border-border px-4 py-2 text-sm font-semibold">Keep shopping</Link>
-    </div>
-          {data.can_cancel && (
-            <div className="mt-5 flex flex-col items-center border-t border-border pt-4">
-              {confirmCancel ? (
-                <div className="space-y-3 rounded-xl border border-destructive/30 p-3">
-                  <p className="text-sm font-medium">Cancel this {data.payment_method === "bank-transfer" ? "checkout" : "order"} and release its reserved stock?</p>
-                  <div className="flex flex-wrap gap-2">
-                    <button type="button" disabled={cancel.isPending} onClick={() => cancel.mutate()} className="min-h-11 rounded-lg bg-destructive px-3 text-sm font-semibold text-white disabled:opacity-60">
-                      {cancel.isPending ? "Cancelling…" : "Confirm cancellation"}
-                    </button>
-                    <button type="button" disabled={cancel.isPending} onClick={() => setConfirmCancel(false)} className="min-h-11 rounded-lg border border-border px-3 text-sm font-semibold">Keep order</button>
-                  </div>
-                </div>
-              ) : (
-                <button type="button" onClick={() => setConfirmCancel(true)} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-destructive/30 px-4 text-sm font-semibold text-destructive transition-colors hover:bg-destructive/5">
-                  <Icon name="close-circle-linear" className="size-4" />
-                  Cancel order
+  const actions = (
+    <footer className="mt-6 border-t border-border pt-4">
+      <Link
+        to="/deals"
+        className="inline-flex min-h-11 items-center text-sm text-brand-700 hover:underline"
+      >
+        Keep shopping
+      </Link>
+      {data.can_cancel && (
+        <div className="mt-5 flex flex-col items-center border-t border-border pt-4">
+          {confirmCancel ? (
+            <div className="space-y-3 rounded-xl border border-destructive/30 p-3">
+              <p className="text-sm font-medium">
+                Cancel this {data.payment_method === "bank-transfer" ? "checkout" : "order"} and
+                release its reserved stock?
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  disabled={cancel.isPending}
+                  onClick={() => cancel.mutate()}
+                  className="min-h-11 rounded-lg bg-destructive px-3 text-sm font-semibold text-white disabled:opacity-60"
+                >
+                  {cancel.isPending ? "Cancelling…" : "Confirm cancellation"}
                 </button>
-              )}
-              {cancel.isError && <p role="alert" className="mt-2 text-sm text-destructive">{cancel.error.message}</p>}
+                <button
+                  type="button"
+                  disabled={cancel.isPending}
+                  onClick={() => setConfirmCancel(false)}
+                  className="min-h-11 rounded-lg border border-border px-3 text-sm font-semibold"
+                >
+                  Keep order
+                </button>
+              </div>
             </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setConfirmCancel(true)}
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-destructive/30 px-4 text-sm font-semibold text-destructive transition-colors hover:bg-destructive/5"
+            >
+              <Icon name="close-circle-linear" className="size-4" />
+              Cancel order
+            </button>
           )}
-  </footer>;
+          {cancel.isError && (
+            <p role="alert" className="mt-2 text-sm text-destructive">
+              {cancel.error.message}
+            </p>
+          )}
+        </div>
+      )}
+    </footer>
+  );
+  const header = (
+    <header className="mb-6 min-w-0">
+      <AllOrdersLink />
+      <h1 className="break-words text-2xl font-bold [overflow-wrap:anywhere]">Order {ref}</h1>
+      <p className="mt-2 text-sm text-muted-foreground">
+        <OrderDate date={data.created_at} />
+      </p>
+      <div className="mt-3">
+        <OrderStatuses order={data} />
+      </div>
+    </header>
+  );
   if (data.payment_method === "bank-transfer" && data.status !== "cancelled") {
-    return <section className="shell py-8">
-      <ManualPayment orderId={String(data.id).replace("ord_", "")} footer={actions} />
-    </section>;
+    return (
+      <section className="shell py-8">
+        {header}
+        <ManualPayment orderId={String(data.id).replace("ord_", "")} footer={actions} />
+      </section>
+    );
   }
 
-  if (data.payment_method === "airtel" && data.payment_status !== "paid" && data.status !== "cancelled") {
-    return <section className="shell py-8">
-      <AirtelPayment orderId={String(data.id).replace("ord_", "")} footer={actions} />
-    </section>;
+  if (
+    data.payment_method === "airtel" &&
+    data.payment_status !== "paid" &&
+    data.status !== "cancelled"
+  ) {
+    return (
+      <section className="shell py-8">
+        {header}
+        <AirtelPayment orderId={String(data.id).replace("ord_", "")} footer={actions} />
+      </section>
+    );
   }
 
   return (
     <section className="shell py-10 md:py-14">
-      <div className="rounded-3xl bg-success-soft p-8 text-center">
+      {header}
+      <div
+        className={`rounded-xl p-8 text-center ${data.status === "cancelled" || data.payment_status === "failed" ? "bg-stage" : "bg-success-soft"}`}
+      >
         <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-surface text-brand-500">
-          <Icon name="check-circle-bold" className="h-8 w-8" />
+          <Icon
+            name={data.status === "cancelled" ? "close-circle-linear" : "check-circle-bold"}
+            className="h-8 w-8"
+          />
         </span>
-        <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-ink-800">{data.status === "cancelled" ? "Order cancelled" : "Order placed"}</h1>
+        <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-ink-800">
+          {data.status === "cancelled" ? "Order cancelled" : "Order placed"}
+        </h2>
         <p className="mt-2 text-sm text-ink-800/80">
-          Reference <span className="font-bold">{ref}</span>{data.status !== "cancelled" && <> · we’re confirming stock with the shop and will message you on {phone}.</>}
+          Reference <span className="font-bold">{ref}</span>
+          {data.status !== "cancelled" && (
+            <> · we’re confirming stock with the shop and will message you on {phone}.</>
+          )}
         </p>
-        {data.payment_status ? (
-          <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-ink-800/70">
-            Payment: {data.payment_status}
-          </p>
-        ) : null}
       </div>
 
       <DeliveryConfirmation order={data} />
@@ -156,7 +233,9 @@ function OrderPage() {
                 : undefined;
               const name = item.product_name ?? "Product";
               const qty = item.quantity ?? 1;
-              const total = Number(item.subtotal ?? Number(item.unit_price ?? item.price ?? 0) * qty);
+              const total = Number(
+                item.subtotal ?? Number(item.unit_price ?? item.price ?? 0) * qty,
+              );
               return (
                 <li key={`${item.product_id ?? index}`} className="flex items-center gap-4 py-4">
                   <ImageStage src={item.product_image ?? undefined} className="size-12 shrink-0" />
@@ -177,7 +256,6 @@ function OrderPage() {
               );
             })}
           </ul>
-
         </div>
 
         <aside className="h-fit rounded-3xl bg-surface p-6">
