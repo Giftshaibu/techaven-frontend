@@ -289,12 +289,52 @@ export function Header() {
     apiCategories.data && apiCategories.data.length > 0
       ? enrichCategoryIcons(populatedCategories(apiCategories.data.map(mapApiCategoryToCatalog)))
       : [];
-  // Leave room for quick links and More even at the 1024px desktop breakpoint.
+  // Keep financing links separate from the live category navigation.
   const navigationCategories = categories.filter(
     (category) => category.name !== "Loans" && category.name !== "Pay as you go (PAYGO)",
   );
-  const inlineCategories = navigationCategories.slice(0, 4);
-  const moreCategories = navigationCategories.slice(4);
+  const [inlineCount, setInlineCount] = useState<number | null>(null);
+  const inlineCategories = navigationCategories.slice(
+    0,
+    inlineCount ?? navigationCategories.length,
+  );
+  const moreCategories = navigationCategories.slice(inlineCount ?? navigationCategories.length);
+  const categoryRowRef = useRef<HTMLDivElement>(null);
+  const categoryMeasureRef = useRef<HTMLDivElement>(null);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const categoryLabels = JSON.stringify(navigationCategories.map((category) => category.name));
+
+  useEffect(() => {
+    const row = categoryRowRef.current;
+    const measurement = categoryMeasureRef.current;
+    if (!row || !measurement) return;
+    const measure = () => {
+      if (!row.clientWidth) return;
+      const style = getComputedStyle(row);
+      const gap = parseFloat(style.columnGap) || 0;
+      let available =
+        row.clientWidth -
+        (parseFloat(style.paddingLeft) || 0) -
+        (parseFloat(style.paddingRight) || 0);
+      row.querySelectorAll<HTMLElement>("[data-nav-fixed]").forEach((item) => {
+        available -= item.getBoundingClientRect().width + gap;
+      });
+      let count = 0;
+      for (const item of Array.from(measurement.children)) {
+        const width = item.getBoundingClientRect().width + gap;
+        if (width > available) break;
+        available -= width;
+        count++;
+      }
+      setInlineCount(count);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(row);
+    observer.observe(measurement);
+    document.fonts?.ready.then(measure);
+    return () => observer.disconnect();
+  }, [categoryLabels]);
   const shops =
     apiShops.data && apiShops.data.length > 0 ? apiShops.data.map(mapApiShopToCatalog) : [];
   const [announcement, setAnnouncement] = useState(true);
@@ -572,22 +612,43 @@ export function Header() {
           scrolled ? "max-h-0 overflow-hidden opacity-0" : "max-h-14 opacity-100",
         )}
       >
-        <div className="shell flex items-center gap-1 overflow-visible py-2 text-sm">
+        <div
+          ref={categoryRowRef}
+          className="shell flex items-center gap-1 overflow-visible py-1 text-sm"
+        >
+          <div
+            className="pointer-events-none invisible absolute h-0 w-0 overflow-hidden"
+            aria-hidden="true"
+          >
+            <div ref={categoryMeasureRef} className="flex w-max">
+              {navigationCategories.map((category) => (
+                <span
+                  key={category.slug}
+                  className="shrink-0 whitespace-nowrap px-3 py-1.5 font-medium"
+                >
+                  {category.name}
+                </span>
+              ))}
+            </div>
+          </div>
           <Link
             to="/paygo"
-            className="rounded-full px-3 py-1.5 font-semibold text-ink-800 hover:bg-stage"
+            data-nav-fixed
+            className="shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 font-semibold text-ink-800 hover:bg-stage"
           >
             PAYGO
           </Link>
           <Link
             to="/trade-in"
-            className="rounded-full px-3 py-1.5 font-medium text-ink-800 hover:bg-stage"
+            data-nav-fixed
+            className="shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 font-medium text-ink-800 hover:bg-stage"
           >
             Trade-in
           </Link>
           <Link
             to="/deals"
-            className="rounded-full px-3 py-1.5 font-semibold text-brand-500 hover:bg-brand-100"
+            data-nav-fixed
+            className="shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 font-semibold text-brand-500 hover:bg-brand-100"
           >
             Deals
           </Link>
@@ -601,6 +662,7 @@ export function Header() {
             return (
               <div
                 key={category.slug}
+                className="shrink-0 whitespace-nowrap"
                 onPointerEnter={() => hasMenu && showMenu(category.slug)}
                 onPointerLeave={scheduleMenuClose}
                 onFocus={() => hasMenu && showMenu(category.slug)}
@@ -613,7 +675,7 @@ export function Header() {
                 <Link
                   to="/category/$slug"
                   params={{ slug: category.slug }}
-                  className="inline-flex max-w-32 truncate rounded-full px-3 py-1.5 font-medium text-ink-800 hover:bg-stage"
+                  className="inline-flex shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 font-medium text-ink-800 hover:bg-stage"
                   aria-expanded={hasMenu ? openMenu === category.slug : undefined}
                   aria-controls={hasMenu ? `mega-menu-${category.slug}` : undefined}
                   onClick={closeMenu}
@@ -634,9 +696,21 @@ export function Header() {
               </div>
             );
           })}
-          <details className="relative shrink-0" data-category-more>
-            <summary className="cursor-pointer rounded-full px-3 py-1.5 font-medium text-ink-800 hover:bg-stage">
+          <details
+            className="group relative shrink-0"
+            data-category-more
+            data-nav-fixed
+            onToggle={(event) => setMoreOpen(event.currentTarget.open)}
+          >
+            <summary
+              aria-expanded={moreOpen}
+              className="flex min-h-11 min-w-11 cursor-pointer list-none items-center gap-1.5 whitespace-nowrap rounded-full px-3 font-medium text-ink-800 hover:bg-stage [&::-webkit-details-marker]:hidden"
+            >
               More
+              <Icon
+                name="alt-arrow-down-linear"
+                className="h-4 w-4 transition-transform group-open:rotate-180 motion-reduce:transition-none"
+              />
             </summary>
             <div className="absolute right-0 top-full z-50 w-56 rounded-xl border border-border bg-surface p-2 shadow-lg">
               {moreCategories.map((category) => (
@@ -644,7 +718,7 @@ export function Header() {
                   key={category.slug}
                   to="/category/$slug"
                   params={{ slug: category.slug }}
-                  className="block truncate rounded-lg px-3 py-2 hover:bg-stage"
+                  className="block whitespace-normal break-words rounded-lg px-3 py-2 hover:bg-stage"
                   onClick={(event) =>
                     event.currentTarget.closest("details")?.removeAttribute("open")
                   }

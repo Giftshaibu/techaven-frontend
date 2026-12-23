@@ -38,6 +38,7 @@ vi.mock("@tanstack/react-router", () => ({
     className?: string;
     "aria-controls"?: string;
     "aria-expanded"?: boolean;
+    "data-nav-fixed"?: boolean;
   }) => (
     <a
       href={to}
@@ -45,6 +46,7 @@ vi.mock("@tanstack/react-router", () => ({
       className={className}
       aria-controls={props["aria-controls"]}
       aria-expanded={props["aria-expanded"]}
+      data-nav-fixed={props["data-nav-fixed"]}
     >
       {children}
     </a>
@@ -65,6 +67,8 @@ beforeEach(() => {
 afterEach(() => {
   act(() => root.unmount());
   container.remove();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 describe("live header", () => {
@@ -113,7 +117,25 @@ describe("live header", () => {
   );
 });
 
-it("omits empty category navigation and keeps Smartwatches beyond the former seven-category cap", () => {
+it("moves whole categories into More and restores them as row width grows", () => {
+  let width = 700;
+  let resize = () => {};
+  vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(() => width);
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
+    this: HTMLElement,
+  ) {
+    return { width: this.tagName === "SPAN" ? 120 : 80 } as DOMRect;
+  });
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      constructor(callback: () => void) {
+        resize = callback;
+      }
+      observe() {}
+      disconnect() {}
+    },
+  );
   state.categories = Array.from({ length: 10 }, (_, index) => ({
     id: index + 1,
     slug: `category-${index}`,
@@ -123,8 +145,25 @@ it("omits empty category navigation and keeps Smartwatches beyond the former sev
   act(() => root.render(<Header />));
   expect(container.querySelector('a[aria-controls="mega-menu-category-0"]')).toBeNull();
   const more = container.querySelector("[data-category-more]")!;
-  expect(container.querySelectorAll('a[aria-controls^="mega-menu-category-"]')).toHaveLength(4);
-  expect(more.querySelectorAll("a")).toHaveLength(6);
+  expect(container.querySelectorAll('a[aria-controls^="mega-menu-category-"]')).toHaveLength(3);
+  expect(more.querySelectorAll("a")).toHaveLength(7);
+  expect(container.textContent).toContain("Smartwatches");
   expect(more.textContent).toContain("Smartwatches");
   expect(container.querySelector('a[aria-controls="mega-menu-category-9"]')).toBeNull();
+  act(() => {
+    width = 1300;
+    resize();
+  });
+  expect(container.querySelectorAll('a[aria-controls^="mega-menu-category-"]')).toHaveLength(8);
+  act(() => {
+    width = 1600;
+    resize();
+  });
+  expect(container.querySelectorAll('a[aria-controls^="mega-menu-category-"]')).toHaveLength(9);
+  expect(more.querySelectorAll("a")).toHaveLength(1);
+  act(() => {
+    width = 700;
+    resize();
+  });
+  expect(more.textContent).toContain("Smartwatches");
 });
