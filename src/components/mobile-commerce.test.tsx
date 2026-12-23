@@ -84,7 +84,10 @@ describe("mobile commerce task states", () => {
       expect(host.textContent).toContain("submitted for review");
       expect(host.textContent).not.toContain("payment has been approved");
       expect(host.querySelector("form")).toBeNull();
-      expect(host.querySelector('a[href^="https://wa.me/"]')).not.toBeNull();
+      const whatsapp = host.querySelector('a[href^="https://wa.me/"]');
+      expect(whatsapp).not.toBeNull();
+      expect(whatsapp?.className).toContain("bg-primary");
+      expect(whatsapp?.querySelector("svg")).not.toBeNull();
     },
   );
   it("a rejected proof shows its reason and allows a corrected receipt", async () => {

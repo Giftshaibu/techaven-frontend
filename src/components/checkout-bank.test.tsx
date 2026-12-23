@@ -53,13 +53,6 @@ vi.mock("@/integrations/techaven/customer", () => ({
   addShippingAddress: vi.fn(),
 }));
 vi.mock("@/components/AddressDrawer", () => ({ AddressDrawer: () => null }));
-vi.mock("@/components/ui/sheet", () => ({
-  Sheet: ({ open, children }: { open: boolean; children: ReactNode }) =>
-    open ? <div>{children}</div> : null,
-  SheetContent: ({ children }: { children: ReactNode }) => <div>{children}</div>,
-  SheetTitle: ({ children }: { children: ReactNode }) => <h2>{children}</h2>,
-  SheetDescription: ({ children }: { children: ReactNode }) => <p>{children}</p>,
-}));
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 it("places a bank order without proof and navigates to the separate payment screen", async () => {
   mock.create.mockResolvedValue({ orders: [{ id: "ord_1" }] });
@@ -95,14 +88,19 @@ it("places a bank order without proof and navigates to the separate payment scre
       await new Promise((resolve) => setTimeout(resolve, 50));
     });
     await click("Continue to payment");
+    await click("Review order");
+    expect(host.textContent).toContain("Place order and pay");
+    await click("Back");
     await act(async () =>
       host.querySelector<HTMLInputElement>('input[value="bank-transfer"]')!.click(),
     );
     expect(host.querySelector('input[type="file"]')).toBeNull();
     expect(host.textContent).not.toContain("SYNTHETIC-ACCOUNT");
-    expect(host.textContent).toContain("Copy one to continue on WhatsApp");
+    expect(host.textContent).toContain("copy a bank account to continue on WhatsApp");
+    expect(host.querySelector('[role="dialog"]')).toBeNull();
+    expect(host.textContent).not.toContain("Where should we deliver?");
     await click("Review order");
-    await click("Place order and pay");
+    await click("Place order");
     await act(async () => {
       await new Promise((resolve) => setTimeout(resolve, 30));
     });

@@ -44,6 +44,9 @@ afterEach(() => {
 });
 
 it.each([
+  ["/checkout", false],
+  ["/checkout/", false],
+  ["/checkout-help", true],
   ["/auth", false],
   ["/auth/", false],
   ["/auth/sign-in", false],
