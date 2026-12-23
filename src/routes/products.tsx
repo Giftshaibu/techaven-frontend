@@ -1,3 +1,4 @@
+import { categoryGroup, customerCategories } from "@/lib/category-groups";
 import { Button } from "@/components/ui/button";
 import { useShopsTabVisible } from "@/lib/techaven-hooks";
 import { CatalogueControls } from "@/components/CatalogueControls";
@@ -22,7 +23,7 @@ const sortOptions: { label: string; value: NonNullable<ProductsQuery["sort"]> }[
 ];
 
 type CatalogueSearch = {
-  category?: number | undefined;
+  category?: string | undefined;
   brand?: string | undefined;
   sort?: NonNullable<ProductsQuery["sort"]> | undefined;
 };
@@ -30,9 +31,11 @@ type CatalogueSearch = {
 export const Route = createFileRoute("/products")({
   validateSearch: (search: Record<string, unknown>): CatalogueSearch => ({
     category:
-      Number.isInteger(Number(search["category"])) && Number(search["category"]) > 0
-        ? Number(search["category"])
-        : undefined,
+      typeof search["category"] === "string"
+        ? search["category"]
+        : typeof search["category"] === "number"
+          ? String(search["category"])
+          : undefined,
     brand: typeof search["brand"] === "string" ? search["brand"] : undefined,
     sort: sortOptions.find((option) => option.value === search["sort"])?.value ?? "newest",
   }),
@@ -44,7 +47,12 @@ export const Route = createFileRoute("/products")({
       getPromotions("catalog_inline_1"),
       getCategories(),
     ]);
-    return { ...listing, heroPromotions, inlinePromotions, categories };
+    return {
+      ...listing,
+      heroPromotions,
+      inlinePromotions,
+      categories: customerCategories(categories),
+    };
   },
   head: () => ({
     meta: [
@@ -64,9 +72,11 @@ export const Route = createFileRoute("/products")({
   component: ProductsPage,
 });
 
-function listingFilters(search: { category?: number | undefined; brand?: string | undefined }) {
+function listingFilters(search: { category?: string | undefined; brand?: string | undefined }) {
   return {
-    ...(search.category ? { category_id: search.category } : {}),
+    ...(search.category
+      ? { categoryGroup: categoryGroup({ id: Number(search.category) })?.slug ?? search.category }
+      : {}),
     ...(search.brand ? { brand: search.brand } : {}),
   };
 }
@@ -86,7 +96,11 @@ function ProductResults() {
   const [hasMore, setHasMore] = useState(initial.hasMore);
   const [busy, setBusy] = useState(false);
   const categories = search.category
-    ? initial.categories.filter((category) => category.id === search.category)
+    ? initial.categories.filter(
+        (category) =>
+          category.slug ===
+          (categoryGroup({ id: Number(search.category) })?.slug ?? search.category),
+      )
     : initial.categories;
   const brands = [
     ...new Map(
@@ -138,12 +152,14 @@ function ProductResults() {
                 <label className="grid gap-1 text-sm">
                   Category
                   <select
-                    value={search.category ?? ""}
+                    value={
+                      categoryGroup({ id: Number(search.category) })?.slug ?? search.category ?? ""
+                    }
                     onChange={(e) =>
                       void navigate({
                         search: {
                           ...search,
-                          category: Number(e.target.value) || undefined,
+                          category: e.target.value || undefined,
                           brand: undefined,
                         },
                       })
@@ -152,7 +168,7 @@ function ProductResults() {
                   >
                     <option value="">All categories</option>
                     {initial.categories.map((category) => (
-                      <option key={category.id} value={category.id}>
+                      <option key={category.slug} value={category.slug}>
                         {category.name}
                       </option>
                     ))}

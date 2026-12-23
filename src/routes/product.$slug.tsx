@@ -1,3 +1,4 @@
+import { categoryIdentity } from "@/lib/category-groups";
 import { useEffect } from "react";
 import { recordVisit } from "@/lib/browsing-history";
 import { offerFacts } from "@/lib/offer-facts";
@@ -179,7 +180,13 @@ export function ProductDetails({ data }: { data: ProductPageData }) {
               params={{ slug: categorySlug }}
               className="hover:text-brand-500"
             >
-              {categorySlug.replace(/^c-\d+$/, "Category").replace(/-/g, " ")}
+              {
+                categoryIdentity({
+                  id: product.categoryId,
+                  name: product.marketplaceDevice?.category?.name,
+                  slug: categorySlug,
+                }).name
+              }
             </Link>
             <Icon name="alt-arrow-right-linear" className="h-3.5 w-3.5" />
           </>

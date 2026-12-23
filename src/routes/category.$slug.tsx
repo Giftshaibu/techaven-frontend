@@ -1,12 +1,12 @@
 import { CatalogueControls } from "@/components/CatalogueControls";
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { BrandTiles } from "@/components/BrandTiles";
 import { Icon } from "@/components/Icon";
 import { MegaHeader } from "@/components/MegaHeader";
 import { ProductGrid } from "@/components/ProductGrid";
 import { cn } from "@/lib/utils";
-import { fetchCategoryProducts, resolveCategory } from "@/lib/resolve-catalog";
+import { fetchGroupProducts, resolveCategory } from "@/lib/resolve-catalog";
 import { getPromotions } from "@/lib/cms/promotions";
 import { PromotionSlot } from "@/components/promotions/PromotionSlot";
 
@@ -19,22 +19,21 @@ export const Route = createFileRoute("/category/$slug")({
   loader: async ({ params, deps }) => {
     const resolved = await resolveCategory(params.slug);
     if (!resolved) throw notFound();
-    let products = [] as Awaited<ReturnType<typeof fetchCategoryProducts>>["products"];
-    if (resolved.apiCategoryId != null) {
-      const canonicalBrand =
-        resolved.category.brandTiles?.find(
-          (b) =>
-            b.slug === deps.brand?.toLowerCase() ||
-            b.name.toLowerCase() === deps.brand?.toLowerCase(),
-        )?.slug ?? deps.brand?.toLowerCase();
-      const data = await fetchCategoryProducts(resolved.apiCategoryId, 1, 100, canonicalBrand);
-      products = data.products;
-      const pages = Number((data.pagination as { total_pages?: number })?.total_pages ?? 1);
-      for (let page = 2; page <= pages; page++) {
-        const next = await fetchCategoryProducts(resolved.apiCategoryId, page, 100, canonicalBrand);
-        products.push(...next.products);
-      }
+    if (params.slug !== resolved.category.slug) {
+      throw redirect({
+        to: "/category/$slug",
+        params: { slug: resolved.category.slug },
+        search: deps.brand ? { brand: deps.brand } : {},
+        replace: true,
+      });
     }
+    const canonicalBrand =
+      resolved.category.brandTiles?.find(
+        (b) =>
+          b.slug === deps.brand?.toLowerCase() ||
+          b.name.toLowerCase() === deps.brand?.toLowerCase(),
+      )?.slug ?? deps.brand?.toLowerCase();
+    const products = await fetchGroupProducts(resolved.apiCategoryIds ?? [], canonicalBrand);
     const [hero, inline1, inline2] = await Promise.all([
       getPromotions("category_hero"),
       getPromotions("category_inline_1"),
@@ -101,7 +100,7 @@ function CategoryPage() {
     if (sort === "Price: high to low") sorted.sort((a, b) => b.price - a.price);
     if (sort === "Top rated") sorted.sort((a, b) => b.rating - a.rating);
     return sorted;
-  }, [all, brand, shopFilter, condition, sort]);
+  }, [all, shopFilter, condition, sort]);
 
   const shown = filtered.slice(0, visible);
 
