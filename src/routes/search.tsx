@@ -57,7 +57,7 @@ function SearchPage() {
         heroHeading="h1"
         fallback={
           <section className="shell py-10 md:py-14">
-            <h1 className="text-3xl font-extrabold tracking-tight text-ink-800 md:text-4xl">
+            <h1 className="text-3xl font-extrabold tracking-tight text-ink-800 [overflow-wrap:anywhere] md:text-4xl">
               {query ? <>Search results for “{q}”</> : "Search Techaven"}
             </h1>
             {!query ? (
@@ -70,7 +70,7 @@ function SearchPage() {
       />
       <section className="shell pb-10 md:pb-14">
         {query ? (
-          <h2 className="text-2xl font-bold tracking-tight text-ink-800 md:text-3xl">
+          <h2 className="text-2xl font-bold tracking-tight text-ink-800 [overflow-wrap:anywhere] md:text-3xl">
             Results for “{q}”
           </h2>
         ) : null}

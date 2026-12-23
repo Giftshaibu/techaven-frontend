@@ -93,13 +93,30 @@ function ShopsPage() {
               className="h-11 w-full rounded-lg border border-border bg-surface pl-10 pr-3 text-sm outline-none focus:border-brand-500"
             />
           </label>
-          <CatalogueControls filters={<label className="flex items-center gap-2 text-sm font-semibold">
-            <input type="checkbox" checked={verifiedOnly} onChange={event => setVerifiedOnly(event.target.checked)} />
-            Verified only
-          </label>} sort={<select aria-label="Sort shops" value={sort} onChange={event => setSort(event.target.value as (typeof sorts)[number])}
-            className="rounded-lg border border-border bg-surface p-2">
-            {sorts.map(value => <option key={value}>{value}</option>)}
-          </select>} />
+          <CatalogueControls
+            filters={
+              <label className="flex min-h-11 items-center gap-2 text-sm font-semibold">
+                <input
+                  type="checkbox"
+                  checked={verifiedOnly}
+                  onChange={(event) => setVerifiedOnly(event.target.checked)}
+                />
+                Verified only
+              </label>
+            }
+            sort={
+              <select
+                aria-label="Sort shops"
+                value={sort}
+                onChange={(event) => setSort(event.target.value as (typeof sorts)[number])}
+                className="min-h-11 min-w-0 rounded-lg border border-border bg-surface p-2"
+              >
+                {sorts.map((value) => (
+                  <option key={value}>{value}</option>
+                ))}
+              </select>
+            }
+          />
         </div>
 
         <div

@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { useShopsTabVisible } from "@/lib/techaven-hooks";
 import { CatalogueControls } from "@/components/CatalogueControls";
 import { LoaderMark } from "@/components/TechavenLoader";
@@ -28,9 +29,12 @@ type CatalogueSearch = {
 
 export const Route = createFileRoute("/products")({
   validateSearch: (search: Record<string, unknown>): CatalogueSearch => ({
-    category: Number.isInteger(Number(search["category"])) && Number(search["category"]) > 0 ? Number(search["category"]) : undefined,
+    category:
+      Number.isInteger(Number(search["category"])) && Number(search["category"]) > 0
+        ? Number(search["category"])
+        : undefined,
     brand: typeof search["brand"] === "string" ? search["brand"] : undefined,
-    sort: sortOptions.find(option => option.value === search["sort"])?.value ?? "newest",
+    sort: sortOptions.find((option) => option.value === search["sort"])?.value ?? "newest",
   }),
   loaderDeps: ({ search }) => search,
   loader: async ({ deps }) => {
@@ -61,7 +65,10 @@ export const Route = createFileRoute("/products")({
 });
 
 function listingFilters(search: { category?: number | undefined; brand?: string | undefined }) {
-  return { ...(search.category ? { category_id: search.category } : {}), ...(search.brand ? { brand: search.brand } : {}) };
+  return {
+    ...(search.category ? { category_id: search.category } : {}),
+    ...(search.brand ? { brand: search.brand } : {}),
+  };
 }
 
 function ProductsPage() {
@@ -78,9 +85,14 @@ function ProductResults() {
   const [page, setPage] = useState(initial.page);
   const [hasMore, setHasMore] = useState(initial.hasMore);
   const [busy, setBusy] = useState(false);
-  const categories = search.category ? initial.categories.filter(category => category.id === search.category) : initial.categories;
-  const brands = [...new Map(categories.flatMap(category => category.brands ?? []).map(brand => [brand.slug, brand])).values()]
-    .sort((a, b) => a.name.localeCompare(b.name));
+  const categories = search.category
+    ? initial.categories.filter((category) => category.id === search.category)
+    : initial.categories;
+  const brands = [
+    ...new Map(
+      categories.flatMap((category) => category.brands ?? []).map((brand) => [brand.slug, brand]),
+    ).values(),
+  ].sort((a, b) => a.name.localeCompare(b.name));
   const fallbackHero = (
     <MegaHeader
       eyebrow="Marketplace"
@@ -120,22 +132,73 @@ function ProductResults() {
 
       <section className="shell pb-14">
         <div className="mb-4 flex justify-end">
-          <CatalogueControls filters={<>
-            <label className="grid gap-1 text-sm">Category
-              <select value={search.category ?? ""} onChange={e => void navigate({ search: { ...search, category: Number(e.target.value) || undefined, brand: undefined } })} className="rounded-lg border border-border bg-surface p-2">
-                <option value="">All categories</option>
-                {initial.categories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}
+          <CatalogueControls
+            filters={
+              <>
+                <label className="grid gap-1 text-sm">
+                  Category
+                  <select
+                    value={search.category ?? ""}
+                    onChange={(e) =>
+                      void navigate({
+                        search: {
+                          ...search,
+                          category: Number(e.target.value) || undefined,
+                          brand: undefined,
+                        },
+                      })
+                    }
+                    className="min-h-11 min-w-0 rounded-lg border border-border bg-surface p-2"
+                  >
+                    <option value="">All categories</option>
+                    {initial.categories.map((category) => (
+                      <option key={category.id} value={category.id}>
+                        {category.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="grid gap-1 text-sm">
+                  Brand
+                  <select
+                    value={search.brand ?? ""}
+                    onChange={(e) =>
+                      void navigate({ search: { ...search, brand: e.target.value || undefined } })
+                    }
+                    className="min-h-11 min-w-0 rounded-lg border border-border bg-surface p-2"
+                  >
+                    <option value="">All brands</option>
+                    {brands.map((brand) => (
+                      <option key={brand.slug} value={brand.slug}>
+                        {brand.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </>
+            }
+            sort={
+              <select
+                aria-label="Sort products"
+                value={search.sort ?? "newest"}
+                onChange={(e) =>
+                  void navigate({
+                    search: {
+                      ...search,
+                      sort: e.target.value as NonNullable<ProductsQuery["sort"]>,
+                    },
+                  })
+                }
+                className="min-h-11 min-w-0 rounded-lg border border-border bg-surface p-2"
+              >
+                {sortOptions.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
               </select>
-            </label>
-            <label className="grid gap-1 text-sm">Brand
-              <select value={search.brand ?? ""} onChange={e => void navigate({ search: { ...search, brand: e.target.value || undefined } })} className="rounded-lg border border-border bg-surface p-2">
-                <option value="">All brands</option>
-                {brands.map(brand => <option key={brand.slug} value={brand.slug}>{brand.name}</option>)}
-              </select>
-            </label>
-          </>} sort={<select aria-label="Sort products" value={search.sort ?? "newest"} onChange={e => void navigate({ search: { ...search, sort: e.target.value as NonNullable<ProductsQuery["sort"]> } })} className="rounded-lg border border-border bg-surface p-2">
-            {sortOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
-          </select>} />
+            }
+          />
         </div>
 
         {busy && !products.length ? (
@@ -157,7 +220,8 @@ function ProductResults() {
             <ProductGrid products={products} />
             {hasMore ? (
               <div className="mt-10 flex justify-center">
-                <button
+                <Button
+                  variant="ghost"
                   type="button"
                   disabled={busy}
                   onClick={() => void loadMore()}
@@ -174,7 +238,7 @@ function ProductResults() {
                   ) : (
                     "Load more products"
                   )}
-                </button>
+                </Button>
               </div>
             ) : null}
           </>

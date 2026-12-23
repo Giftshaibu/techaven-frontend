@@ -46,11 +46,13 @@ export const Route = createFileRoute("/shops/$shopSlug")({
 
 function ShopPage() {
   const { shop, products, heroPromotions, inlinePromotions } = Route.useLoaderData();
-  useEffect(() => { recordVisit({ kind: "shop", slug: shop.slug }); }, [shop.slug]);
+  useEffect(() => {
+    recordVisit({ kind: "shop", slug: shop.slug });
+  }, [shop.slug]);
 
   return (
     <>
-      <div className="shell flex items-center gap-2 py-4 text-xs text-muted-foreground">
+      <div className="shell flex min-w-0 flex-wrap items-center gap-2 py-4 text-xs text-muted-foreground [overflow-wrap:anywhere]">
         <Link to="/" className="hover:text-brand-500">
           Techaven
         </Link>
@@ -67,15 +69,11 @@ function ShopPage() {
         promotions={heroPromotions}
         context={{ shopExternalId: String(shop.apiId) }}
         heroHeading="h1"
-        fallback={
-          <ShopHero shop={shop} />
-        }
+        fallback={<ShopHero shop={shop} />}
       />
 
       <section className="shell pb-14">
-        <p className="mb-6 text-sm text-muted-foreground">
-          {shop.location}
-        </p>
+        <p className="mb-6 text-sm text-muted-foreground">{shop.location}</p>
         <FilteredProductGrid products={products} />
       </section>
       <PromotionSlot

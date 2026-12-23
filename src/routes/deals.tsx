@@ -1,6 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { FilteredProductGrid } from "@/components/FilteredProductGrid";
-import { filterHotSales, filterSpecialOffers, mapMarketplaceDeviceToCatalog } from "@/lib/catalog-api";
+import {
+  filterHotSales,
+  filterSpecialOffers,
+  mapMarketplaceDeviceToCatalog,
+} from "@/lib/catalog-api";
 import { getMarketplaceDevices } from "@/integrations/techaven/customer";
 import { getPromotions } from "@/lib/cms/promotions";
 import { PromotionSlot } from "@/components/promotions/PromotionSlot";
@@ -36,7 +40,16 @@ function DealsPage() {
 
   return (
     <>
-      <PromotionSlot placement="deals_hero" promotions={promotions} heroHeading="h1" />
+      <PromotionSlot
+        placement="deals_hero"
+        promotions={promotions}
+        heroHeading="h1"
+        fallback={
+          <div className="shell py-10 md:py-14">
+            <h1 className="text-3xl font-bold text-ink-800 md:text-4xl">Deals</h1>
+          </div>
+        }
+      />
       <section className="shell pb-14">
         <FilteredProductGrid products={products} />
       </section>

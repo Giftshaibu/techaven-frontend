@@ -41,7 +41,7 @@ function PromotionPage() {
   const context = { campaignSlug: campaign.slug };
   return (
     <>
-      <div className="shell py-4 text-sm text-muted-foreground">
+      <div className="shell py-4 text-sm text-muted-foreground [overflow-wrap:anywhere]">
         <Link to="/" className="hover:text-brand-500">
           Techaven
         </Link>
