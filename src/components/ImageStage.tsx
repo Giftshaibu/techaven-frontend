@@ -15,6 +15,7 @@ const categoryIcon: Record<string, string> = {
 
 /** Neutral product stage with an explicit empty state for unavailable photography. */
 export function ImageStage({
+  hidePlaceholderCaption = false,
   category,
   ratio = "square",
   className,
@@ -29,6 +30,7 @@ export function ImageStage({
   fit = "contain",
   imageClassName,
 }: {
+  hidePlaceholderCaption?: boolean;
   category?: string | undefined;
   ratio?: "square" | "portrait" | "wide" | undefined;
   className?: string | undefined;
@@ -74,7 +76,9 @@ export function ImageStage({
         <div className="flex h-full w-full flex-col items-center justify-center gap-3">
           <Icon name={name} className={cn("h-1/3 w-1/3 text-neutral-400", iconClassName)} />
           {!showImage ? (
-            <span className="text-xs text-muted-foreground">Photo unavailable</span>
+            <span className={hidePlaceholderCaption ? "sr-only" : "text-xs text-muted-foreground"}>
+              Photo unavailable
+            </span>
           ) : null}
         </div>
       ) : null}

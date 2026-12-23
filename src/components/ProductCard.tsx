@@ -44,6 +44,7 @@ export function ProductCard({
           aria-label={product.name}
         >
           <ImageStage
+            hidePlaceholderCaption={compact}
             category={product.category}
             src={catalogProduct.imageUrl}
             alt={product.name}
