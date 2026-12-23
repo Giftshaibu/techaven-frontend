@@ -1,3 +1,4 @@
+import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
 import { Icon } from "@/components/Icon";
 import { ContactInfo, TECHAVEN_PHONE } from "./ContactInfo";
 import { useQuery } from "@tanstack/react-query";
@@ -29,7 +30,7 @@ function ContactLinks() {
     {
       label: "WhatsApp",
       url: `https://wa.me/${TECHAVEN_PHONE.slice(1)}`,
-      icon: <Icon name="chat-round-dots-linear" className="size-4" />,
+      icon: <WhatsAppIcon className="size-4" />,
     },
     {
       label: "Call Techaven",

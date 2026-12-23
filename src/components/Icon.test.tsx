@@ -3,6 +3,7 @@ import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Icon } from "./Icon";
+import { WhatsAppIcon } from "./icons/WhatsAppIcon";
 import { solarIcons } from "@/lib/solar-icons";
 
 describe("local icons", () => {
@@ -51,7 +52,7 @@ it("rejects unknown names instead of silently displaying a question mark", () =>
   expect(() => renderToStaticMarkup(<Icon name="missing-icon" />)).toThrow("Unknown Solar icon");
 });
 
-it("keeps ticketed customer surfaces on Solar icons", () => {
+it("keeps ticketed customer surfaces on Solar with only the documented WhatsApp exception", () => {
   for (const file of [
     "src/components/CatalogueControls.tsx",
     "src/components/Footer.tsx",
@@ -61,6 +62,27 @@ it("keeps ticketed customer surfaces on Solar icons", () => {
     "src/components/BankProofFields.tsx",
     "src/components/DeliveryConfirmation.tsx",
   ]) {
-    expect(readFileSync(file, "utf8"), file).not.toContain("lucide-react");
+    const source = readFileSync(file, "utf8");
+    expect(source, file).not.toContain("lucide-react");
+    expect(source, file).not.toMatch(/<svg\b|<path\b|<IconifyIcon\b/);
+    for (const match of source.matchAll(/import[^;]+from ["']([^"']+)["']/g)) {
+      if (/icon/i.test(match[1]!)) {
+        expect(["@/components/Icon", "@/components/icons/WhatsAppIcon"], file).toContain(match[1]);
+      }
+    }
   }
+});
+
+it("renders the documented WhatsApp brand exception accessibly at peer size", () => {
+  const html = renderToStaticMarkup(<WhatsAppIcon />);
+  expect(html).toContain('aria-hidden="true"');
+  expect(html).toContain('fill="currentColor"');
+  expect(html).toContain('class="size-4"');
+  expect(html).toContain('viewBox="0 0 24 24"');
+  const handoff = readFileSync("evidence/UI-D1/HANDOFF.md", "utf8");
+  expect(handoff).toContain("src/components/icons/WhatsAppIcon.tsx");
+  expect(handoff).toContain("WhatsApp brand mark only");
+  expect(readFileSync("src/components/Footer.tsx", "utf8")).toMatch(
+    /label: "WhatsApp",[\s\S]*?icon: <WhatsAppIcon className="size-4"/,
+  );
 });
