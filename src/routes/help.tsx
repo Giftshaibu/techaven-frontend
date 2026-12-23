@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { useShopsTabVisible } from "@/lib/techaven-hooks";
 import { ContactInfo } from "@/components/ContactInfo";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -106,12 +107,11 @@ function HelpPage() {
               Contact us for help with your account or order.
             </p>
           </div>
-          <Link
-            to={showShops ? "/shops" : "/products"}
-            className="rounded-lg bg-white px-5 py-3 text-sm font-semibold text-ink-900 hover:bg-neutral-200"
-          >
-            {showShops ? "Browse the shops" : "Browse products"}
-          </Link>
+          <Button asChild variant="secondary" className="min-w-0 whitespace-normal ">
+            <Link to={showShops ? "/shops" : "/products"}>
+              {showShops ? "Browse the shops" : "Browse products"}
+            </Link>
+          </Button>
         </div>
       </section>
     </>

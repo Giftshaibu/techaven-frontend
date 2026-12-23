@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Icon } from "@/components/Icon";
@@ -112,13 +113,12 @@ function TradeInPage() {
               Trade-in values, payout method and collection options come from each participating
               shop, so they are confirmed once the shop reviews your device.
             </p>
-            <Link
-              to="/help"
-              className="mt-6 inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-5 py-3 text-sm font-semibold text-white hover:bg-brand-700"
-            >
-              Ask about a trade-in
-              <Icon name="alt-arrow-right-linear" className="h-4 w-4" />
-            </Link>
+            <Button asChild className="min-w-0 whitespace-normal mt-6">
+              <Link to="/help">
+                Ask about a trade-in
+                <Icon name="alt-arrow-right-linear" className="h-4 w-4" />
+              </Link>
+            </Button>
           </div>
           <ImageStage
             category="smartphones"
