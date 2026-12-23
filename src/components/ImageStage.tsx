@@ -60,7 +60,7 @@ export function ImageStage({
   return (
     <div
       className={cn(
-        "relative flex items-center justify-center overflow-hidden rounded-xl",
+        "relative isolate flex items-center justify-center overflow-hidden rounded-xl",
         ratio === "square" && "aspect-square",
         ratio === "portrait" && "aspect-[4/5]",
         ratio === "wide" && "aspect-[16/9]",
@@ -95,7 +95,9 @@ export function ImageStage({
           className={cn(
             "absolute inset-0 h-full w-full max-h-full max-w-full transition-opacity duration-200 motion-reduce:transition-none",
             loaded ? "opacity-100" : "opacity-0",
-            fit === "contain" ? "object-contain p-[8%]" : "object-cover",
+            fit === "contain"
+              ? "object-contain p-[8%] mix-blend-multiply dark:mix-blend-normal"
+              : "object-cover",
             imageClassName,
           )}
           style={{ objectPosition: position }}
