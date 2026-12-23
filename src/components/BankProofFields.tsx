@@ -1,4 +1,4 @@
-import { Check, Upload } from "lucide-react";
+import { Icon } from "@/components/Icon";
 import { useState } from "react";
 
 import { UploadProgressBar } from "@/components/UploadProgressBar";
@@ -97,9 +97,9 @@ export function BankProofFields({
         <span id={`${idPrefix}-label`}>Proof of payment</span>
         <label className="relative mt-1 flex min-h-14 items-center gap-3 rounded-xl border border-border bg-surface px-3 py-2.5 transition-colors hover:bg-stage focus-within:ring-2 focus-within:ring-brand-500">
           {value.receipt ? (
-            <Check size={19} aria-hidden="true" className="shrink-0 text-emerald-600" />
+            <Icon name="check-read-linear" size={19} className="shrink-0 text-emerald-600" />
           ) : (
-            <Upload size={19} aria-hidden="true" className="shrink-0 text-brand-500" />
+            <Icon name="upload-linear" size={19} className="shrink-0 text-brand-500" />
           )}
           <span className="min-w-0 grow">
             <span className="block truncate">

@@ -1,4 +1,3 @@
-import { Landmark } from "lucide-react";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { getCommerceConfig } from "@/lib/manual-payments";
 import { AddressDrawer } from "@/components/AddressDrawer";
@@ -455,11 +454,7 @@ function CheckoutPage() {
                           {option.logo ? (
                             <img src={option.logo} alt="" className="size-full object-contain" />
                           ) : (
-                            <Landmark
-                              aria-hidden="true"
-                              className="size-6 text-ink-800"
-                              strokeWidth={1.75}
-                            />
+                            <Icon name="buildings-linear" className="size-6 text-ink-800" />
                           )}
                         </span>
                         <span className="min-w-0">

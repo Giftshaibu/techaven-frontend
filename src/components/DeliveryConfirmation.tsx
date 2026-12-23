@@ -1,5 +1,4 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Check, Upload } from "lucide-react";
 import { useState } from "react";
 
 import { Icon } from "@/components/Icon";
@@ -19,10 +18,12 @@ export function DeliveryConfirmation({ order }: { order: ApiOrder }) {
   const queryClient = useQueryClient();
   const pickup = order.fulfilment_type === "pickup";
   const paid = order.payment_status === "paid";
-  const sent = Boolean(order.dispatched_at) || order.status === "shipped" || order.status === "delivered";
+  const sent =
+    Boolean(order.dispatched_at) || order.status === "shipped" || order.status === "delivered";
   const proof = order.delivery_proof_status ?? null;
   const confirmed = proof === "approved" || order.escrow_status === "released";
-  const canUpload = paid && sent && !confirmed && proof !== "pending_review" && order.escrow_status === "held";
+  const canUpload =
+    paid && sent && !confirmed && proof !== "pending_review" && order.escrow_status === "held";
 
   const [file, setFile] = useState<{ key: string; name: string } | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -35,7 +36,8 @@ export function DeliveryConfirmation({ order }: { order: ApiOrder }) {
       setFile(null);
       await queryClient.invalidateQueries({ queryKey: ["orders"] });
     },
-    onError: (reason) => setError(reason instanceof Error ? reason.message : "Could not submit. Try again."),
+    onError: (reason) =>
+      setError(reason instanceof Error ? reason.message : "Could not submit. Try again."),
   });
 
   async function choose(selected: File | undefined) {
@@ -59,14 +61,25 @@ export function DeliveryConfirmation({ order }: { order: ApiOrder }) {
   const steps: Step[] = [
     { label: "Paid", done: true },
     { label: pickup ? "Collected at shop" : "On its way", done: sent, current: !sent },
-    { label: "You confirm", done: proof === "pending_review" || confirmed, current: sent && !proof },
+    {
+      label: "You confirm",
+      done: proof === "pending_review" || confirmed,
+      current: sent && !proof,
+    },
     { label: "Complete", done: confirmed, current: proof === "pending_review" },
   ];
 
   return (
-    <section id="delivery" aria-labelledby="delivery-heading" className="mt-8 rounded-3xl bg-surface p-6 md:p-8">
+    <section
+      id="delivery"
+      aria-labelledby="delivery-heading"
+      className="mt-8 rounded-3xl bg-surface p-6 md:p-8"
+    >
       <h2 id="delivery-heading" className="flex items-center gap-2 text-lg font-bold text-ink-800">
-        <Icon name={pickup ? "shop-linear" : "delivery-linear"} className="h-5 w-5 text-brand-500" />
+        <Icon
+          name={pickup ? "shop-linear" : "delivery-linear"}
+          className="h-5 w-5 text-brand-500"
+        />
         {pickup ? "Collection" : "Delivery"}
       </h2>
 
@@ -76,10 +89,17 @@ export function DeliveryConfirmation({ order }: { order: ApiOrder }) {
             key={step.label}
             className={cn(
               "flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold",
-              step.done ? "bg-success-soft text-emerald-800" : step.current ? "bg-brand-100 text-brand-800" : "bg-stage text-muted-foreground",
+              step.done
+                ? "bg-success-soft text-emerald-800"
+                : step.current
+                  ? "bg-brand-100 text-brand-800"
+                  : "bg-stage text-muted-foreground",
             )}
           >
-            <Icon name={step.done ? "check-circle-linear" : "clock-circle-linear"} className="h-4 w-4 shrink-0" />
+            <Icon
+              name={step.done ? "check-circle-linear" : "clock-circle-linear"}
+              className="h-4 w-4 shrink-0"
+            />
             {step.label}
           </li>
         ))}
@@ -94,7 +114,8 @@ export function DeliveryConfirmation({ order }: { order: ApiOrder }) {
           </p>
         ) : confirmed ? (
           <p className="flex items-center gap-2 font-semibold text-emerald-800">
-            <Check size={18} aria-hidden="true" /> Delivery confirmed. Thanks for shopping with Techaven.
+            <Icon name="check-read-linear" size={18} /> Delivery confirmed. Thanks for shopping with
+            Techaven.
           </p>
         ) : proof === "pending_review" ? (
           <p>Thanks! We're checking your proof of delivery. The shop is paid once it's approved.</p>
@@ -107,7 +128,8 @@ export function DeliveryConfirmation({ order }: { order: ApiOrder }) {
             </p>
             {proof === "rejected" && order.delivery_proof_rejection_reason ? (
               <p role="alert" className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-amber-900">
-                Your last upload wasn't accepted: {order.delivery_proof_rejection_reason}. Please upload a clearer photo.
+                Your last upload wasn't accepted: {order.delivery_proof_rejection_reason}. Please
+                upload a clearer photo.
               </p>
             ) : null}
           </>
@@ -118,18 +140,23 @@ export function DeliveryConfirmation({ order }: { order: ApiOrder }) {
         <div className="mt-5 space-y-3">
           <label className="relative flex min-h-16 items-center gap-3 rounded-xl border border-dashed border-border bg-surface px-4 py-3 text-sm font-semibold transition-colors hover:bg-stage focus-within:ring-2 focus-within:ring-brand-500">
             {file ? (
-              <Check size={20} aria-hidden="true" className="shrink-0 text-emerald-600" />
+              <Icon name="check-read-linear" size={20} className="shrink-0 text-emerald-600" />
             ) : (
-              <Upload size={20} aria-hidden="true" className="shrink-0 text-brand-500" />
+              <Icon name="upload-linear" size={20} className="shrink-0 text-brand-500" />
             )}
             <span className="min-w-0 grow">
               <span className="block truncate">
-                {file?.name ?? (uploading ? "Uploading…" : "Upload a photo of the parcel or what you received")}
+                {file?.name ??
+                  (uploading ? "Uploading…" : "Upload a photo of the parcel or what you received")}
               </span>
               <span className="block text-xs font-normal text-muted-foreground">
-                {file ? "Uploaded · choose another file to replace it" : "JPEG, PNG, WebP or PDF · Up to 10 MB"}
+                {file
+                  ? "Uploaded · choose another file to replace it"
+                  : "JPEG, PNG, WebP or PDF · Up to 10 MB"}
               </span>
-              {uploading ? <UploadProgressBar percent={progress} label="Uploading proof" className="mt-2" /> : null}
+              {uploading ? (
+                <UploadProgressBar percent={progress} label="Uploading proof" className="mt-2" />
+              ) : null}
             </span>
             <input
               type="file"

@@ -1,3 +1,4 @@
+import { IconButton } from "@/components/ui/icon-button";
 import { useEffect, useRef, useState } from "react";
 import { TechavenLoader } from "@/components/TechavenLoader";
 import { useQuery } from "@tanstack/react-query";
@@ -72,24 +73,18 @@ export function ShopProductPreview({ shopId, name }: { shopId: number; name: str
       <div className="flex h-11 items-center justify-between gap-2">
         <p className="text-xs font-semibold text-ink-800">In this shop</p>
         <div className="flex" aria-label={`${name} product controls`}>
-          <button
-            type="button"
-            aria-label={`Previous products from ${name}`}
+          <IconButton
+            label={`Previous products from ${name}`}
+            icon="alt-arrow-left-linear"
             disabled={!edges.back}
             onClick={() => move(-1)}
-            className="h-11 w-11 rounded-lg text-xl disabled:opacity-30"
-          >
-            ‹
-          </button>
-          <button
-            type="button"
-            aria-label={`Next products from ${name}`}
+          />
+          <IconButton
+            label={`Next products from ${name}`}
+            icon="alt-arrow-right-linear"
             disabled={!edges.next}
             onClick={() => move(1)}
-            className="h-11 w-11 rounded-lg text-xl disabled:opacity-30"
-          >
-            ›
-          </button>
+          />
         </div>
       </div>
       <div className="h-[182px]">
@@ -111,7 +106,12 @@ export function ShopProductPreview({ shopId, name }: { shopId: number; name: str
             No products available yet.
           </p>
         ) : !products.data ? (
-          <TechavenLoader size="sm" label="Loading shop products" minHeight="170px" className="py-0" />
+          <TechavenLoader
+            size="sm"
+            label="Loading shop products"
+            minHeight="170px"
+            className="py-0"
+          />
         ) : (
           <div
             ref={rail}

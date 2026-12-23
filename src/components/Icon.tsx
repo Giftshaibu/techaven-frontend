@@ -14,9 +14,11 @@ export function Icon({
   className?: string;
   size?: number;
 }) {
+  const icon = solarIcons[name];
+  if (!icon) throw new Error(`Unknown Solar icon: ${name}`);
   return (
     <IconifyIcon
-      icon={solarIcons[name] ?? solarIcons["question-circle-linear"]!}
+      icon={icon}
       className={className}
       {...(size ? { width: size, height: size } : {})}
       aria-hidden

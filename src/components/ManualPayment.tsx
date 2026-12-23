@@ -1,6 +1,6 @@
+import { Icon } from "@/components/Icon";
 import { ImageStage } from "@/components/ImageStage";
 import { TechavenLoader } from "@/components/TechavenLoader";
-import { Copy, Check } from "lucide-react";
 import { BankProofFields } from "@/components/BankProofFields";
 import { bankProofProblem, emptyBankProof, toProofPayload, type BankProof } from "@/lib/bank-proof";
 import { brandLogoUrl } from "@/lib/brand-logos";
@@ -243,7 +243,7 @@ export function ManualPayment({
                       className="grid size-11 shrink-0 place-items-center rounded-lg border border-border disabled:opacity-50"
                       onClick={() => void copyDestination(destination)}
                     >
-                      <Copy size={18} aria-hidden />
+                      <Icon name="copy-linear" size={18} />
                     </button>
                   </li>
                 );
@@ -259,7 +259,8 @@ export function ManualPayment({
                 className={`rounded-xl border border-border bg-surface p-4 ${opening ? "fixed inset-x-4 bottom-4 z-50 mx-auto max-w-sm shadow-lg" : "mt-3"}`}
               >
                 <p role="status" className="flex items-center gap-2 text-sm font-semibold">
-                  <Check size={17} aria-hidden /> Copied {copied.provider} · {copied.account_number}
+                  <Icon name="check-read-linear" size={17} /> Copied {copied.provider} ·{" "}
+                  {copied.account_number}
                 </p>
                 {opening && (
                   <>

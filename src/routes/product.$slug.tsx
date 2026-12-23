@@ -1,4 +1,3 @@
-import { Share2 } from "lucide-react";
 import { useEffect } from "react";
 import { recordVisit } from "@/lib/browsing-history";
 import { offerFacts } from "@/lib/offer-facts";
@@ -55,19 +54,39 @@ export const Route = createFileRoute("/product/$slug")({
     try {
       const brand = product.marketplaceDevice?.brand?.slug;
       const candidatePages = await Promise.allSettled([
-        product.categoryId ? fetchCategoryProducts(product.categoryId, 1, 48) : fetchProductsPage(1, 48),
-        ...(product.categoryId && brand ? [fetchCategoryProducts(product.categoryId, 1, 48, brand)] : []),
+        product.categoryId
+          ? fetchCategoryProducts(product.categoryId, 1, 48)
+          : fetchProductsPage(1, 48),
+        ...(product.categoryId && brand
+          ? [fetchCategoryProducts(product.categoryId, 1, 48, brand)]
+          : []),
       ]);
       const specs = new Map(product.specs.map(({ label, value }) => [label, value]));
       const similarity = (candidate: CatalogProduct) =>
-        candidate.specs.filter(({ label, value }) => value && value !== "—" && specs.get(label) === value).length;
-      const candidates = candidatePages.flatMap((result) => result.status === "fulfilled" ? result.value.products : []);
-      related = [...new Map(candidates
-        .filter((candidate) => candidate.apiId !== product.apiId && candidate.category === product.category && candidate.price > 0)
-        .map((candidate) => [candidate.apiId, candidate])).values()]
-        .sort((a, b) => Number(b.brand === product.brand) - Number(a.brand === product.brand)
-          || similarity(b) - similarity(a)
-          || Math.abs(a.price - product.price) - Math.abs(b.price - product.price))
+        candidate.specs.filter(
+          ({ label, value }) => value && value !== "—" && specs.get(label) === value,
+        ).length;
+      const candidates = candidatePages.flatMap((result) =>
+        result.status === "fulfilled" ? result.value.products : [],
+      );
+      related = [
+        ...new Map(
+          candidates
+            .filter(
+              (candidate) =>
+                candidate.apiId !== product.apiId &&
+                candidate.category === product.category &&
+                candidate.price > 0,
+            )
+            .map((candidate) => [candidate.apiId, candidate]),
+        ).values(),
+      ]
+        .sort(
+          (a, b) =>
+            Number(b.brand === product.brand) - Number(a.brand === product.brand) ||
+            similarity(b) - similarity(a) ||
+            Math.abs(a.price - product.price) - Math.abs(b.price - product.price),
+        )
         .slice(0, 5);
     } catch {
       related = [];
@@ -124,7 +143,8 @@ function ProductDetails({ data }: { data: ProductPageData }) {
     setShareStatus("");
   }, [listing, product.slug, product.listingId]);
   const selectedOffer =
-    product.offers?.find((offer) => offer.id === (requestedListingId ?? product.listingId)) ?? product.offers?.[0];
+    product.offers?.find((offer) => offer.id === (requestedListingId ?? product.listingId)) ??
+    product.offers?.[0];
   const selectedProduct = useMemo(
     () => (selectedOffer ? selectMarketplaceOffer(product, selectedOffer) : product),
     [product, selectedOffer],
@@ -170,45 +190,63 @@ function ProductDetails({ data }: { data: ProductPageData }) {
       <section className="shell grid gap-10 pb-12 lg:grid-cols-[1.1fr_1fr]">
         <div>
           <div className="relative">
-          <ImageStage
-            category={product.category}
-            src={images[activeImage]}
-            alt={product.name}
-            priority
-            className="rounded-2xl"
-          />
-          <div className="absolute right-3 top-3 z-10 flex items-center gap-2">
-            <button type="button" aria-pressed={isSelected(product.slug)} aria-label="Toggle comparison" title="Compare"
-              className="grid size-11 place-items-center rounded-full border border-border bg-surface aria-pressed:bg-brand-500 aria-pressed:text-white"
-              onClick={() => toggle(product.slug, selectedProduct.listingId)}>
-              <Icon name={isSelected(product.slug) ? "scale-bold" : "scale-linear"} className="size-[18px]" />
-            </button>
-            <button type="button" aria-label="Share product" title="Share" className="grid size-11 place-items-center rounded-full border border-border bg-surface aria-pressed:bg-brand-500 aria-pressed:text-white"
-              onClick={async () => {
-                const url = new URL(window.location.href);
-                url.pathname = `/product/${encodeURIComponent(product.slug)}`;
-                url.search = "";
-                url.hash = "";
-                if (selectedOffer && selectedOffer.id === requestedListingId) {
-                  url.searchParams.set("listing", String(selectedOffer.id));
-                }
-                try {
-                  if (navigator.share) await navigator.share({ title: product.name, url: url.href });
-                  else {
-                    await navigator.clipboard.writeText(url.href);
-                    setShareStatus("Link copied");
+            <ImageStage
+              category={product.category}
+              src={images[activeImage]}
+              alt={product.name}
+              priority
+              className="rounded-2xl"
+            />
+            <div className="absolute right-3 top-3 z-10 flex items-center gap-2">
+              <button
+                type="button"
+                aria-pressed={isSelected(product.slug)}
+                aria-label="Toggle comparison"
+                title="Compare"
+                className="grid size-11 place-items-center rounded-full border border-border bg-surface aria-pressed:bg-brand-500 aria-pressed:text-white"
+                onClick={() => toggle(product.slug, selectedProduct.listingId)}
+              >
+                <Icon
+                  name={isSelected(product.slug) ? "scale-bold" : "scale-linear"}
+                  className="size-[18px]"
+                />
+              </button>
+              <button
+                type="button"
+                aria-label="Share product"
+                title="Share"
+                className="grid size-11 place-items-center rounded-full border border-border bg-surface aria-pressed:bg-brand-500 aria-pressed:text-white"
+                onClick={async () => {
+                  const url = new URL(window.location.href);
+                  url.pathname = `/product/${encodeURIComponent(product.slug)}`;
+                  url.search = "";
+                  url.hash = "";
+                  if (selectedOffer && selectedOffer.id === requestedListingId) {
+                    url.searchParams.set("listing", String(selectedOffer.id));
                   }
-                } catch (error) {
-                  if (!(error instanceof DOMException && error.name === "AbortError")) {
-                    setShareStatus("Could not share this link");
+                  try {
+                    if (navigator.share)
+                      await navigator.share({ title: product.name, url: url.href });
+                    else {
+                      await navigator.clipboard.writeText(url.href);
+                      setShareStatus("Link copied");
+                    }
+                  } catch (error) {
+                    if (!(error instanceof DOMException && error.name === "AbortError")) {
+                      setShareStatus("Could not share this link");
+                    }
                   }
-                }
-              }}>
-              <Share2 size={18} aria-hidden />
-            </button>
-            <span role="status" className="absolute right-0 top-full mt-1 whitespace-nowrap rounded bg-surface px-2 text-sm">{shareStatus}</span>
-          </div>
-
+                }}
+              >
+                <Icon name="share-linear" size={18} />
+              </button>
+              <span
+                role="status"
+                className="absolute right-0 top-full mt-1 whitespace-nowrap rounded bg-surface px-2 text-sm"
+              >
+                {shareStatus}
+              </span>
+            </div>
           </div>
           {images.length > 1 ? (
             <div className="mt-4 flex gap-3">
