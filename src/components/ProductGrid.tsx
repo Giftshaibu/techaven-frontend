@@ -18,6 +18,7 @@ export function ProductGrid({
   /** Eagerly load the first mobile row only for the initial page grid. */
   priority?: boolean;
 }) {
+  if (!products.length) return null;
   const before = promo ? products.slice(0, promoAfter) : products;
   const after = promo ? products.slice(promoAfter) : [];
 
@@ -30,7 +31,7 @@ export function ProductGrid({
     >
       {before.map((p, index) => (
         <ProductCard
-          key={p.slug}
+          key={`${p.slug}:${(p as { listingId?: number }).listingId ?? "catalogue"}`}
           product={p}
           priority={priority && index < 2}
           fetchPriority={priority && index === 0 ? "high" : "auto"}
@@ -39,7 +40,7 @@ export function ProductGrid({
       {promo ? <InlinePromo promo={promo} /> : null}
       {after.map((p, index) => (
         <ProductCard
-          key={p.slug}
+          key={`${p.slug}:${(p as { listingId?: number }).listingId ?? "catalogue"}`}
           product={p}
           priority={priority && before.length + index < 2}
           fetchPriority={priority && before.length + index === 0 ? "high" : "auto"}
@@ -58,17 +59,23 @@ export function ProductRail({
   label?: string;
   scrollOnDesktop?: boolean;
 }) {
+  if (!products.length) return null;
   return (
     <HorizontalRail
       label={label}
       className="gap-5"
-      desktopClassName={scrollOnDesktop ? "md:!overflow-x-auto" : "md:grid md:grid-cols-4 md:gap-6 2xl:grid-cols-5"}
+      desktopClassName={
+        scrollOnDesktop ? "md:!overflow-x-auto" : "md:grid md:grid-cols-4 md:gap-6 2xl:grid-cols-5"
+      }
       desktopControls={scrollOnDesktop}
     >
       {products.map((p) => (
         <div
           key={`${p.slug}:${(p as { listingId?: number }).listingId ?? "catalogue"}`}
-          className={cn("w-[72%] max-w-[280px] shrink-0 snap-start", scrollOnDesktop ? "md:w-[240px]" : "md:w-auto md:max-w-none")}
+          className={cn(
+            "w-[72%] max-w-[280px] shrink-0 snap-start",
+            scrollOnDesktop ? "md:w-[240px]" : "md:w-auto md:max-w-none",
+          )}
         >
           <ProductCard product={p} />
         </div>

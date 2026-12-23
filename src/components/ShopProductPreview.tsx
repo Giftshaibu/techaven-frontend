@@ -2,11 +2,9 @@ import { IconButton } from "@/components/ui/icon-button";
 import { useEffect, useRef, useState } from "react";
 import { TechavenLoader } from "@/components/TechavenLoader";
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
 import { fetchShopProducts } from "@/lib/resolve-catalog";
 import { selectMarketplaceOffer } from "@/lib/catalog-api";
-import { formatMwk } from "@/data/catalog";
-import { ImageStage } from "./ImageStage";
+import { ProductCard } from "./ProductCard";
 
 export function ShopProductPreview({ shopId, name }: { shopId: number; name: string }) {
   const root = useRef<HTMLDivElement>(null);
@@ -68,6 +66,7 @@ export function ShopProductPreview({ shopId, name }: { shopId: number; name: str
       behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
     });
   }
+  if (products.data?.length === 0 || shopId <= 0) return null;
   return (
     <div ref={root} className="min-w-0 border-t border-border px-3 pb-3" data-shop-preview={shopId}>
       <div className="flex h-11 items-center justify-between gap-2">
@@ -87,7 +86,7 @@ export function ShopProductPreview({ shopId, name }: { shopId: number; name: str
           />
         </div>
       </div>
-      <div className="h-[182px]">
+      <div className="min-h-[182px]">
         {products.isError ? (
           <div
             role="status"
@@ -101,10 +100,6 @@ export function ShopProductPreview({ shopId, name }: { shopId: number; name: str
               Try again
             </button>
           </div>
-        ) : products.data?.length === 0 || shopId <= 0 ? (
-          <p className="flex h-full items-center text-xs text-muted-foreground">
-            No products available yet.
-          </p>
         ) : !products.data ? (
           <TechavenLoader
             size="sm"
@@ -128,27 +123,12 @@ export function ShopProductPreview({ shopId, name }: { shopId: number; name: str
             className="no-scrollbar flex h-full snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain"
           >
             {products.data.map((product) => (
-              <Link
-                key={product.listingId}
-                to="/product/$slug"
-                params={{ slug: product.slug }}
-                search={product.listingId ? { listing: product.listingId } : {}}
-                className="w-28 shrink-0 snap-start"
+              <div
+                key={`${product.slug}:${product.listingId}`}
+                className="w-44 shrink-0 snap-start"
               >
-                <ImageStage
-                  src={product.imageUrl}
-                  category={product.category}
-                  alt={product.name}
-                  sizes="112px"
-                  className="h-[100px] w-28 !aspect-auto"
-                />
-                <p className="mt-2 line-clamp-2 h-8 text-xs leading-4 text-ink-800">
-                  {product.name}
-                </p>
-                <p className="mt-1 whitespace-nowrap text-[11px] font-bold text-ink-800">
-                  {formatMwk(product.price)}
-                </p>
-              </Link>
+                <ProductCard product={product} compact />
+              </div>
             ))}
           </div>
         )}
