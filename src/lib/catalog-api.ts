@@ -1,3 +1,4 @@
+import { categoryIdentity } from "@/lib/category-groups";
 import { configurationFacts } from "@/lib/offer-facts";
 import type {
   ApiCategory,
@@ -116,12 +117,12 @@ function brandDisplayName(name: string): string {
 }
 
 export function mapApiCategoryToCatalog(c: ApiCategory): Category {
-  const slug = categorySlugFromApi(c);
+  const { slug, name, icon } = categoryIdentity(c);
   return {
     slug,
-    name: c.name,
-    icon: categoryIconForCategory(slug, c.name),
-    blurb: c.description ?? `Shop ${c.name} on Techaven.`,
+    name,
+    icon,
+    blurb: `Shop ${name} on Techaven.`,
     subcategories: [],
     brands: (c.brands ?? []).map((brand) => brandDisplayName(brand.name)),
     brandTiles: c.brands?.map((brand) => ({ ...brand, name: brandDisplayName(brand.name) })),
@@ -219,7 +220,7 @@ export function mapMarketplaceDeviceToCatalog(device: MarketplaceDevice): Catalo
     name: device.name,
     ...(deviceDescription(device) ? { description: deviceDescription(device)! } : {}),
     brand: device.brand?.name ?? "Techaven",
-    category: device.category ? `c-${device.category.id}` : "electronics",
+    category: device.category ? categoryIdentity(device.category).slug : "repair-tools",
     ...(device.category ? { categoryId: device.category.id } : {}),
     shop: offer?.shop ? shopSlugFromApiId(offer.shop.id) : "unknown",
     ...(offer?.shop?.name ? { shopName: offer.shop.name } : {}),

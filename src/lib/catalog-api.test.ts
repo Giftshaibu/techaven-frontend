@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { enrichCategoryIcons, mapApiCategoryToCatalog, mapMarketplaceDeviceToCatalog, selectMarketplaceOffer } from "./catalog-api";
+import {
+  enrichCategoryIcons,
+  mapApiCategoryToCatalog,
+  mapMarketplaceDeviceToCatalog,
+  selectMarketplaceOffer,
+} from "./catalog-api";
 import type { MarketplaceDevice } from "@/integrations/techaven/types";
 
 const device: MarketplaceDevice = {
@@ -46,19 +51,21 @@ const device: MarketplaceDevice = {
 };
 
 describe("category icons", () => {
-  it("uses the category name for ID-based routes without changing the route", () => {
+  it("uses the shopper group for ID-based categories", () => {
     const category = mapApiCategoryToCatalog({ id: 1, name: "Smartphones" });
-    expect(category.slug).toBe("c-1");
+    expect(category.slug).toBe("smartphones");
     expect(category.icon).toBe("smartphone-2-linear");
-    expect(enrichCategoryIcons([{ ...category, icon: "box-minimalistic-linear" }])[0]?.icon)
-      .toBe("smartphone-2-linear");
+    expect(enrichCategoryIcons([{ ...category, icon: "box-minimalistic-linear" }])[0]?.icon).toBe(
+      "smartphone-2-linear",
+    );
   });
 
   it("preserves explicit icons and retains the fallback for unknown categories", () => {
-    const category = mapApiCategoryToCatalog({ id: 2, name: "Other" });
+    const category = mapApiCategoryToCatalog({ id: 999, name: "Other" });
     expect(category.icon).toBe("box-minimalistic-linear");
-    expect(enrichCategoryIcons([{ ...category, icon: "headphones-round-linear" }])[0]?.icon)
-      .toBe("headphones-round-linear");
+    expect(enrichCategoryIcons([{ ...category, icon: "headphones-round-linear" }])[0]?.icon).toBe(
+      "headphones-round-linear",
+    );
   });
 });
 
