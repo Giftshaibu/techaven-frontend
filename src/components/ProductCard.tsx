@@ -51,7 +51,7 @@ export function ProductCard({
           />
         </Link>
 
-        <div className="absolute right-2 top-2 flex gap-1.5">
+        <div className="absolute right-2 top-2 z-10 flex gap-1.5">
           <IconButton
             label={
               saved ? `Remove ${product.name} from saved` : `Save ${product.name} to your list`
@@ -86,7 +86,7 @@ export function ProductCard({
           icon={compared ? "scale-bold" : "scale-linear"}
           onClick={() => toggle(product.slug, catalogProduct.listingId)}
           className={cn(
-            "absolute bottom-2 right-2 rounded-full bg-surface/90 hover:text-brand-500",
+            "absolute bottom-2 right-2 z-10 rounded-full bg-surface/90 hover:text-brand-500",
             compared ? "text-brand-500" : "text-ink-800",
           )}
         />
@@ -103,7 +103,7 @@ export function ProductCard({
             to="/product/$slug"
             params={{ slug: product.slug }}
             search={search}
-            className="hover:underline"
+            className="hover:underline after:absolute after:inset-0 after:rounded-xl after:content-[''] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring"
           >
             {product.name}
           </Link>
