@@ -3,6 +3,7 @@ import { HorizontalRail } from "@/components/HorizontalRail";
 import { InlinePromo, type Promo } from "@/components/PromoTile";
 import type { Product } from "@/data/catalog";
 import { cn } from "@/lib/utils";
+import type { ReactNode } from "react";
 
 export function ProductGrid({
   products,
@@ -54,15 +55,18 @@ export function ProductRail({
   products,
   label = "Products",
   scrollOnDesktop = false,
+  header,
 }: {
   products: Product[];
   label?: string;
   scrollOnDesktop?: boolean;
+  header?: ReactNode;
 }) {
   if (!products.length) return null;
   return (
     <HorizontalRail
       label={label}
+      header={header}
       className="gap-5"
       desktopClassName={
         scrollOnDesktop ? "md:!overflow-x-auto" : "md:grid md:grid-cols-4 md:gap-6 2xl:grid-cols-5"

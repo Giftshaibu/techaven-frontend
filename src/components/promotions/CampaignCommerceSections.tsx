@@ -22,13 +22,19 @@ export function CampaignProducts({
   if (products.length < 2) return null;
   return (
     <section className="shell py-10 md:py-14">
-      <h2 className="mb-6 text-2xl font-bold text-ink-800 md:text-3xl">
-        {secondary ? "More from this campaign" : "Campaign picks"}
-      </h2>
+      {secondary ? (
+        <h2 className="mb-6 text-2xl font-bold text-ink-800 md:text-3xl">
+          {secondary ? "More from this campaign" : "Campaign picks"}
+        </h2>
+      ) : null}
       {secondary ? (
         <ProductGrid products={products} />
       ) : (
-        <ProductRail products={products} label="Campaign picks" />
+        <ProductRail
+          products={products}
+          label="Campaign picks"
+          header={<h2 className="text-2xl font-bold text-ink-800 md:text-3xl">Campaign picks</h2>}
+        />
       )}
     </section>
   );
@@ -43,9 +49,11 @@ export function CampaignShops({ campaign }: { campaign: Promotion }) {
   if (shops.length < 2) return null;
   return (
     <section className="shell py-10 md:py-14">
-      <h2 className="mb-6 text-2xl font-bold text-ink-800 md:text-3xl">Participating shops</h2>
       <HorizontalRail
         label="Participating shops"
+        header={
+          <h2 className="text-2xl font-bold text-ink-800 md:text-3xl">Participating shops</h2>
+        }
         desktopClassName="md:grid md:grid-cols-3 md:gap-5"
       >
         {shops.map((s) => (

@@ -13,11 +13,14 @@ export function ProductCard({
   compact = false,
   priority = false,
   fetchPriority,
+  compareAction,
 }: {
   product: Product | CatalogProduct;
   compact?: boolean;
   priority?: boolean;
   fetchPriority?: "high" | "auto";
+  /** Compare picker can retain its selection/search handler in the canonical card. */
+  compareAction?: { disabled: boolean; onClick: () => void };
 }) {
   const catalogProduct = product as CatalogProduct;
   const discount = discountPercent(product);
@@ -84,7 +87,8 @@ export function ProductCard({
           }
           pressed={compared}
           icon={compared ? "scale-bold" : "scale-linear"}
-          onClick={() => toggle(product.slug, catalogProduct.listingId)}
+          disabled={compareAction?.disabled}
+          onClick={compareAction?.onClick ?? (() => toggle(product.slug, catalogProduct.listingId))}
           className={cn(
             "absolute bottom-2 right-2 z-10 rounded-full bg-surface/90 hover:text-brand-500",
             compared ? "text-brand-500" : "text-ink-800",
@@ -124,7 +128,7 @@ export function ProductCard({
         </div>
 
         <div className="mt-2 flex flex-wrap items-baseline gap-2">
-          <span className="whitespace-nowrap text-xl font-extrabold tracking-tight text-ink-800">
+          <span className="max-w-full text-lg font-extrabold tracking-tight text-ink-800 [overflow-wrap:anywhere] sm:text-xl">
             {formatMwk(product.price)}
           </span>
           {product.oldPrice ? (

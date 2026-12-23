@@ -58,12 +58,17 @@ function CatalogsPage() {
       <div className="shell py-10 md:py-14">
         {catalogs.map((catalog) => (
           <section key={catalog.slug} className="mb-14 last:mb-0">
-            <SectionHeader
-              title={catalog.title}
-              description={`${catalog.blurb} — curated by ${catalog.owner}`}
-              editorial
+            <ProductRail
+              products={productsBySlugs(catalog.productSlugs).slice(0, 5)}
+              label={catalog.title}
+              header={
+                <SectionHeader
+                  title={catalog.title}
+                  description={`${catalog.blurb} — curated by ${catalog.owner}`}
+                  editorial
+                />
+              }
             />
-            <ProductRail products={productsBySlugs(catalog.productSlugs).slice(0, 5)} />
           </section>
         ))}
       </div>

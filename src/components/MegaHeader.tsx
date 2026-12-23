@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { ImageStage } from "@/components/ImageStage";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
 export type MegaAction = { label: string; to: string; params?: Record<string, string> };
 export type MegaMedia = { src: string; alt: string; position?: string };
@@ -44,7 +45,7 @@ export function MegaHeader({
       )}
     >
       <div className="shell grid items-center gap-8 py-12 md:py-16 lg:grid-cols-[1.05fr_1fr] lg:py-20">
-        <div>
+        <div className="min-w-0 [overflow-wrap:anywhere]">
           {eyebrow ? (
             <p
               className={cn(
@@ -82,26 +83,34 @@ export function MegaHeader({
           {aside}
 
           {actions.length ? (
-            <div className="mt-7 flex flex-wrap gap-3">
+            <div
+              className={cn(
+                "mt-7 grid gap-3 sm:flex sm:flex-wrap",
+                actions.length === 2 ? "grid-cols-2" : "grid-cols-1",
+              )}
+            >
               {actions.map((action, i) => (
-                <Link
+                <Button
+                  asChild
                   key={action.label}
-                  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                  to={action.to as any}
-                  params={action.params as never}
+                  variant={i === 0 ? "default" : "outline"}
                   className={cn(
-                    "inline-flex items-center rounded-lg px-5 py-3 text-sm font-semibold transition-colors",
-                    i === 0
-                      ? dark
-                        ? "bg-white text-ink-900 hover:bg-neutral-200"
-                        : "bg-brand-500 text-white hover:bg-brand-700"
-                      : dark
-                        ? "border border-white/30 text-white hover:bg-white/10"
-                        : "border border-ink-800/20 text-ink-800 hover:bg-surface",
+                    "min-w-0 whitespace-normal",
+                    actions.length === 2 && "max-sm:w-full",
+                    i === 0 && dark && "bg-surface text-ink-900 hover:bg-neutral-200",
+                    i > 0 &&
+                      dark &&
+                      "border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white",
                   )}
                 >
-                  {action.label}
-                </Link>
+                  <Link
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    to={action.to as any}
+                    params={action.params as never}
+                  >
+                    {action.label}
+                  </Link>
+                </Button>
               ))}
             </div>
           ) : null}

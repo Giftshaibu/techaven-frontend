@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { Icon } from "@/components/Icon";
+import { IconButton } from "@/components/ui/icon-button";
 import { cn } from "@/lib/utils";
 
 export function HorizontalRail({
@@ -8,12 +8,14 @@ export function HorizontalRail({
   className,
   desktopClassName,
   desktopControls = false,
+  header,
 }: {
   children: ReactNode;
   label: string;
   className?: string;
   desktopClassName?: string;
   desktopControls?: boolean;
+  header?: ReactNode;
 }) {
   const railRef = useRef<HTMLDivElement>(null);
   const [canBack, setCanBack] = useState(false);
@@ -52,30 +54,31 @@ export function HorizontalRail({
   };
 
   return (
-    <div className="relative flex flex-col">
-      {hasOverflow ? (
-        <div
-          className={cn("order-2 mt-2 flex justify-end gap-2", !desktopControls && "md:hidden")}
-          aria-label={`${label} controls`}
-        >
-          <button
-            type="button"
-            onClick={() => scroll(-1)}
-            disabled={!canBack}
-            aria-label={`Previous ${label}`}
-            className="grid h-11 w-11 place-items-center rounded-full border border-border bg-surface text-ink-800 transition-colors hover:border-brand-300 hover:text-brand-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-35"
-          >
-            <Icon name="alt-arrow-left-linear" className="h-5 w-5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => scroll(1)}
-            disabled={!canForward}
-            aria-label={`Next ${label}`}
-            className="grid h-11 w-11 place-items-center rounded-full border border-border bg-surface text-ink-800 transition-colors hover:border-brand-300 hover:text-brand-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-35"
-          >
-            <Icon name="alt-arrow-right-linear" className="h-5 w-5" />
-          </button>
+    <div className="relative min-w-0">
+      {header || hasOverflow ? (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          {header ? <div className="min-w-0 flex-1 [&>*]:mb-0">{header}</div> : null}
+          {hasOverflow ? (
+            <div
+              className={cn("ml-auto flex gap-2", !desktopControls && "md:hidden")}
+              aria-label={`${label} controls`}
+            >
+              <IconButton
+                variant="outline"
+                icon="alt-arrow-left-linear"
+                onClick={() => scroll(-1)}
+                disabled={!canBack}
+                label={`Previous ${label}`}
+              />
+              <IconButton
+                variant="outline"
+                icon="alt-arrow-right-linear"
+                onClick={() => scroll(1)}
+                disabled={!canForward}
+                label={`Next ${label}`}
+              />
+            </div>
+          ) : null}
         </div>
       ) : null}
       <div

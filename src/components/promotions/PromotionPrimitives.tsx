@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { ctaHref, type Promotion } from "@/lib/cms/promotions";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
 export function PromotionAction({
   promotion,
@@ -14,36 +15,41 @@ export function PromotionAction({
   const href = ctaHref(cta);
   if (!href) return null;
   return (
-    <a
-      href={href}
-      onClick={() => {
-        try {
-          window.dispatchEvent(
-            new CustomEvent("techaven:promotion_click", {
-              detail: {
-                id: promotion.id,
-                slug: promotion.slug,
-                placement: promotion.placement,
-                layout: promotion.layout,
-                target: href,
-              },
-            }),
-          );
-        } catch {
-          /* non-blocking */
-        }
-      }}
+    <Button
+      asChild
+      variant={secondary ? "outline" : "default"}
       className={cn(
-        "inline-flex min-h-11 items-center justify-center rounded-lg px-5 py-2.5 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "min-w-0 whitespace-normal",
         secondary
-          ? "border border-current/25 hover:bg-black/5"
+          ? "border-current/25 bg-transparent text-inherit hover:bg-neutral-200/20"
           : promotion.theme === "dark" || promotion.theme === "brand"
-            ? "bg-white text-ink-900 hover:bg-neutral-100"
+            ? "bg-surface text-ink-900 hover:bg-neutral-200"
             : "bg-ink-900 text-white hover:bg-ink-800",
       )}
     >
-      {cta.label}
-    </a>
+      <a
+        href={href}
+        onClick={() => {
+          try {
+            window.dispatchEvent(
+              new CustomEvent("techaven:promotion_click", {
+                detail: {
+                  id: promotion.id,
+                  slug: promotion.slug,
+                  placement: promotion.placement,
+                  layout: promotion.layout,
+                  target: href,
+                },
+              }),
+            );
+          } catch {
+            /* non-blocking */
+          }
+        }}
+      >
+        {cta.label}
+      </a>
+    </Button>
   );
 }
 
@@ -69,7 +75,7 @@ export function PromotionMedia({
   const [failedSource, setFailedSource] = useState<string>();
   const [source, setSource] = useState<string>();
   const media = promotion.desktopBackground ?? promotion.foregroundImage;
-  const mediaKey = `${media?.url ?? ''}|${promotion.mobileBackground?.url ?? ''}`;
+  const mediaKey = `${media?.url ?? ""}|${promotion.mobileBackground?.url ?? ""}`;
   if (!media || failedSource === mediaKey) return null;
   return (
     <picture
@@ -88,7 +94,11 @@ export function PromotionMedia({
       ) : null}
       <img
         src={media.url}
-        alt={source && source === promotion.mobileBackground?.url ? promotion.mobileBackground.alt : media.alt}
+        alt={
+          source && source === promotion.mobileBackground?.url
+            ? promotion.mobileBackground.alt
+            : media.alt
+        }
         onLoad={(event) => setSource(event.currentTarget.currentSrc)}
         loading={priority ? "eager" : "lazy"}
         fetchPriority={priority ? "high" : "auto"}
@@ -131,7 +141,12 @@ export function PromotionCopy({
   const Heading = heading;
   const hasActions = Boolean(promotion.cta || promotion.secondaryCta);
   const actions = hasActions ? (
-    <div className="flex flex-wrap gap-3">
+    <div
+      className={cn(
+        "grid gap-3 sm:flex sm:flex-wrap",
+        promotion.secondaryCta ? "grid-cols-2" : "grid-cols-1",
+      )}
+    >
       <PromotionAction promotion={promotion} />
       <PromotionAction promotion={promotion} secondary />
     </div>
