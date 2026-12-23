@@ -21,7 +21,12 @@ export const Route = createFileRoute("/category/$slug")({
     if (!resolved) throw notFound();
     let products = [] as Awaited<ReturnType<typeof fetchCategoryProducts>>["products"];
     if (resolved.apiCategoryId != null) {
-      const canonicalBrand = resolved.category.brandTiles?.find((b) => b.slug === deps.brand?.toLowerCase() || b.name.toLowerCase() === deps.brand?.toLowerCase())?.slug ?? deps.brand?.toLowerCase();
+      const canonicalBrand =
+        resolved.category.brandTiles?.find(
+          (b) =>
+            b.slug === deps.brand?.toLowerCase() ||
+            b.name.toLowerCase() === deps.brand?.toLowerCase(),
+        )?.slug ?? deps.brand?.toLowerCase();
       const data = await fetchCategoryProducts(resolved.apiCategoryId, 1, 100, canonicalBrand);
       products = data.products;
       const pages = Number((data.pagination as { total_pages?: number })?.total_pages ?? 1);
@@ -72,7 +77,10 @@ function CategoryPage() {
   const [condition, setCondition] = useState<"all" | "new" | "refurbished">("all");
   const [sort, setSort] = useState<(typeof sorts)[number]>("Recommended");
   const [visible, setVisible] = useState(8);
-  useEffect(() => { setVisible(8); setShopFilter(null); }, [category.slug, brand]);
+  useEffect(() => {
+    setVisible(8);
+    setShopFilter(null);
+  }, [category.slug, brand]);
 
   const shopsInCategory = useMemo(() => {
     const names = new Map<string, string>();
@@ -132,43 +140,85 @@ function CategoryPage() {
       ) : null}
       {category.brandTiles?.length ? (
         <section className="shell border-b border-border py-5">
-          {promotions.some(p => p.placement === "category_hero")
-            ? <h2 className="mb-3 text-sm font-semibold">Shop by brand</h2>
-            : <h1 className="mb-3 text-2xl font-bold text-ink-800">{category.name}</h1>}
+          {promotions.some((p) => p.placement === "category_hero") ? (
+            <h2 className="mb-3 text-sm font-semibold">Shop by brand</h2>
+          ) : (
+            <h1 className="mb-3 text-2xl font-bold text-ink-800">{category.name}</h1>
+          )}
           <BrandTiles category={category} />
         </section>
       ) : null}
-      <section className="shell py-8">
-        <div className="flex flex-wrap gap-2">
-          {category.subcategories.map((sub) => (
-            <span
-              key={sub}
-              className="rounded-full border border-border bg-surface px-4 py-2 text-sm font-medium text-ink-800"
-            >
-              {sub}
-            </span>
-          ))}
-        </div>
+      {category.subcategories.length > 0 ? (
+        <section className="shell py-8">
+          <div className="flex flex-wrap gap-2">
+            {category.subcategories.map((sub) => (
+              <span
+                key={sub}
+                className="rounded-full border border-border bg-surface px-4 py-2 text-sm font-medium text-ink-800"
+              >
+                {sub}
+              </span>
+            ))}
+          </div>
+        </section>
+      ) : null}
 
-      </section>
-
-      <section className="shell pb-12 md:pb-16">
+      <section className="shell pt-4 pb-12 md:pb-16">
         <div className="flex items-center justify-end border-b border-border pb-3">
-          <CatalogueControls filters={<>
-            <select aria-label="Filter by brand" value={brand ?? ""} onChange={e => setBrand(e.target.value || null)} className="rounded-lg border border-border bg-surface p-2">
-              <option value="">All brands</option>
-              {(category.brandTiles ?? []).map(item => <option key={item.slug} value={item.slug}>{item.name}</option>)}
-            </select>
-            <select aria-label="Filter by shop" value={shopFilter ?? ""} onChange={e => setShopFilter(e.target.value || null)} className="rounded-lg border border-border bg-surface p-2">
-              <option value="">All shops</option>
-              {shopsInCategory.map(shop => <option key={shop.slug} value={shop.slug}>{shop.name}</option>)}
-            </select>
-            <select aria-label="Filter by condition" value={condition} onChange={e => setCondition(e.target.value as typeof condition)} className="rounded-lg border border-border bg-surface p-2">
-              <option value="all">Any condition</option><option value="new">New</option><option value="refurbished">Refurbished</option>
-            </select>
-          </>} sort={<select aria-label="Sort products" value={sort} onChange={e => setSort(e.target.value as (typeof sorts)[number])} className="rounded-lg border border-border bg-surface p-2">
-            {sorts.map(option => <option key={option}>{option}</option>)}
-          </select>} />
+          <CatalogueControls
+            filters={
+              <>
+                <select
+                  aria-label="Filter by brand"
+                  value={brand ?? ""}
+                  onChange={(e) => setBrand(e.target.value || null)}
+                  className="rounded-lg border border-border bg-surface p-2"
+                >
+                  <option value="">All brands</option>
+                  {(category.brandTiles ?? []).map((item) => (
+                    <option key={item.slug} value={item.slug}>
+                      {item.name}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  aria-label="Filter by shop"
+                  value={shopFilter ?? ""}
+                  onChange={(e) => setShopFilter(e.target.value || null)}
+                  className="rounded-lg border border-border bg-surface p-2"
+                >
+                  <option value="">All shops</option>
+                  {shopsInCategory.map((shop) => (
+                    <option key={shop.slug} value={shop.slug}>
+                      {shop.name}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  aria-label="Filter by condition"
+                  value={condition}
+                  onChange={(e) => setCondition(e.target.value as typeof condition)}
+                  className="rounded-lg border border-border bg-surface p-2"
+                >
+                  <option value="all">Any condition</option>
+                  <option value="new">New</option>
+                  <option value="refurbished">Refurbished</option>
+                </select>
+              </>
+            }
+            sort={
+              <select
+                aria-label="Sort products"
+                value={sort}
+                onChange={(e) => setSort(e.target.value as (typeof sorts)[number])}
+                className="rounded-lg border border-border bg-surface p-2"
+              >
+                {sorts.map((option) => (
+                  <option key={option}>{option}</option>
+                ))}
+              </select>
+            }
+          />
         </div>
         <div className="pt-8">
           {shown.length ? (

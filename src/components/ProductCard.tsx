@@ -35,7 +35,8 @@ export function ProductCard({
       <div className="relative">
         <Link
           to="/product/$slug"
-          params={{ slug: product.slug }} search={search}
+          params={{ slug: product.slug }}
+          search={search}
           className="block focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           aria-label={product.name}
         >
@@ -89,13 +90,21 @@ export function ProductCard({
             compared ? "text-brand-500" : "text-ink-800",
           )}
         />
-
-
       </div>
 
       <div className={cn("mt-3", compact && "mt-2.5")}>
-        <h3 className={cn("line-clamp-2 h-[2.75em] text-[15px] font-semibold leading-snug text-ink-800", compact && "text-sm")}>
-          <Link to="/product/$slug" params={{ slug: product.slug }} search={search} className="hover:underline">
+        <h3
+          className={cn(
+            "line-clamp-2 h-[2.75em] text-[15px] font-semibold leading-snug text-ink-800",
+            compact && "text-sm",
+          )}
+        >
+          <Link
+            to="/product/$slug"
+            params={{ slug: product.slug }}
+            search={search}
+            className="hover:underline"
+          >
             {product.name}
           </Link>
         </h3>
@@ -104,17 +113,21 @@ export function ProductCard({
           {catalogProduct.shopName ? `From ${catalogProduct.shopName}` : null}
         </p>
         <div className="mt-1 h-4 text-xs text-muted-foreground">
-        {product.reviews > 0 ? <p className="flex items-center gap-1">
-          <Icon name="star-bold" className="h-3.5 w-3.5 text-rating" />
-          <span className="font-semibold text-ink-800">{product.rating.toFixed(1)}</span>
-          <span>({product.reviews})</span>
-        </p> : null}
+          {product.reviews > 0 ? (
+            <p className="flex items-center gap-1">
+              <Icon name="star-bold" className="h-3.5 w-3.5 text-rating" />
+              <span className="font-semibold text-ink-800">{product.rating.toFixed(1)}</span>
+              <span>({product.reviews})</span>
+            </p>
+          ) : null}
         </div>
 
         <div className="mt-2 flex flex-wrap items-baseline gap-2">
           <span className="text-xl font-extrabold tracking-tight text-ink-800">
             {formatMwk(product.price)}
-            {(product as CatalogProduct).taxExclusive ? <span className="ml-2 text-xs font-medium">excl. VAT</span> : null}
+            {(product as CatalogProduct).taxExclusive ? (
+              <span className="ml-2 text-xs font-medium">excl. VAT</span>
+            ) : null}
           </span>
           {product.oldPrice ? (
             <span className="text-xs text-muted-foreground line-through">

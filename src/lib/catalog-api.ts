@@ -185,7 +185,8 @@ export function selectMarketplaceOffer(
   const images = marketplaceImages(device, offer);
   const specGroups = device ? deviceSpecGroups(device, variant) : product.specGroups;
   const configuration = configurationFacts(variant?.attributes);
-  if (configuration.length) specGroups?.push({ title: "Seller configuration", rows: configuration });
+  if (configuration.length)
+    specGroups?.push({ title: "Seller configuration", rows: configuration });
   return {
     ...product,
     listingId: offer.id,
@@ -314,4 +315,16 @@ export function enrichCategoryIcons(categories: Category[]): Category[] {
 function categoryIconForCategory(slug: string, name: string): string {
   const slugIcon = categoryIconForSlug(slug);
   return slugIcon === defaultCategoryIcon ? categoryIconForSlug(slugifyName(name)) : slugIcon;
+}
+
+/** Brand counts come from the categories endpoint; no extra catalogue requests.
+ * Unknown counts use loaded inventory when supplied, otherwise remain discoverable.
+ */
+export function populatedCategories(categories: Category[], products?: Product[]): Category[] {
+  return categories.filter((category) => {
+    const counts = category.brandTiles;
+    if (counts?.length) return counts.some((brand) => brand.product_count > 0);
+    if (counts && counts.length === 0 && !products) return false;
+    return products ? products.some((product) => product.category === category.slug) : true;
+  });
 }

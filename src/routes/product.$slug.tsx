@@ -280,11 +280,13 @@ function ProductDetails({ data }: { data: ProductPageData }) {
           </h1>
 
           <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
-            <span className="inline-flex items-center gap-1">
-              <Icon name="star-bold" className="h-4 w-4 text-rating" />
-              <span className="font-bold text-ink-800">{product.rating.toFixed(1)}</span>
-              <span className="text-muted-foreground">({product.reviews} reviews)</span>
-            </span>
+            {product.reviews > 0 ? (
+              <span className="inline-flex items-center gap-1">
+                <Icon name="star-bold" className="h-4 w-4 text-rating" />
+                <span className="font-bold text-ink-800">{product.rating.toFixed(1)}</span>
+                <span className="text-muted-foreground">({product.reviews} reviews)</span>
+              </span>
+            ) : null}
             <span className="rounded-[6px] bg-success-soft px-2 py-0.5 text-xs font-semibold text-ink-800">
               {selectedProduct.condition}
             </span>
@@ -377,18 +379,25 @@ function ProductDetails({ data }: { data: ProductPageData }) {
             {[
               { icon: "box-linear", text: selectedProduct.delivery },
               { icon: "shield-check-linear", text: selectedProduct.warranty },
-            ].map((row) => (
-              <li key={row.text} className="flex items-center gap-2.5 text-ink-800/80">
-                <Icon name={row.icon} className="h-[18px] w-[18px] text-brand-500" />
-                {row.text}
-              </li>
-            ))}
+            ]
+              .filter((row) => row.text && !/not specified/i.test(row.text))
+              .map((row) => (
+                <li key={row.text} className="flex items-center gap-2.5 text-ink-800/80">
+                  <Icon name={row.icon} className="h-[18px] w-[18px] text-brand-500" />
+                  {row.text}
+                </li>
+              ))}
           </ul>
         </div>
       </section>
 
       <section className="shell pb-12">
-        <div className="grid gap-8 rounded-3xl bg-surface p-6 md:p-8 lg:grid-cols-2">
+        <div
+          className={
+            "grid gap-8 rounded-3xl bg-surface p-6 md:p-8" +
+            (product.highlights.some((h) => h.trim()) ? " lg:grid-cols-2" : "")
+          }
+        >
           <div>
             <h2 className="text-xl font-bold text-ink-800">Specifications</h2>
             {product.description ? (
@@ -410,20 +419,24 @@ function ProductDetails({ data }: { data: ProductPageData }) {
               </div>
             ))}
           </div>
-          <div>
-            <h2 className="text-xl font-bold text-ink-800">Good to know</h2>
-            <ul className="mt-4 space-y-3">
-              {product.highlights.map((h) => (
-                <li key={h} className="flex items-start gap-2.5 text-sm text-ink-800/80">
-                  <Icon
-                    name="check-circle-linear"
-                    className="mt-0.5 h-[18px] w-[18px] shrink-0 text-brand-500"
-                  />
-                  {h}
-                </li>
-              ))}
-            </ul>
-          </div>
+          {product.highlights.some((h) => h.trim()) ? (
+            <div>
+              <h2 className="text-xl font-bold text-ink-800">Good to know</h2>
+              <ul className="mt-4 space-y-3">
+                {product.highlights
+                  .filter((h) => h.trim())
+                  .map((h) => (
+                    <li key={h} className="flex items-start gap-2.5 text-sm text-ink-800/80">
+                      <Icon
+                        name="check-circle-linear"
+                        className="mt-0.5 h-[18px] w-[18px] shrink-0 text-brand-500"
+                      />
+                      {h}
+                    </li>
+                  ))}
+              </ul>
+            </div>
+          ) : null}
         </div>
       </section>
 

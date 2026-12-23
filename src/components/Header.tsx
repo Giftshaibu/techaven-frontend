@@ -7,6 +7,7 @@ import { useAuth } from "@/lib/auth";
 import { useCart } from "@/lib/cart";
 import {
   enrichCategoryIcons,
+  populatedCategories,
   mapApiCategoryToCatalog,
   mapApiShopToCatalog,
 } from "@/lib/catalog-api";
@@ -99,23 +100,58 @@ function MegaMenu({
     Number(Boolean(promotion));
   if (!columnCount) return null;
 
-  if (category.brandTiles?.length) return (
-    <div id={menuId} role="region" aria-label={`${category.name} menu`} onPointerEnter={onEnter} onPointerLeave={onLeave}
-      className={cn("absolute left-0 right-0 top-full z-40 max-h-[70vh] overflow-y-auto border-b border-border bg-surface", open ? "block" : "hidden")}>
-      <div className="shell grid gap-8 py-7 lg:grid-cols-[190px_minmax(0,1fr)]">
-        <aside className="border-r border-border pr-6">
-          <h3 className="text-sm font-semibold text-ink-800">Explore {category.name.toLowerCase()}</h3>
-          <Link to="/category/$slug" params={{ slug: category.slug }} onClick={onNavigate} className="mt-5 block text-sm underline underline-offset-4">See all {category.name.toLowerCase()}</Link>
-          {showShops ? <Link to="/shops" onClick={onNavigate} className="mt-4 block text-sm hover:underline">Browse shops</Link> : null}
-          <p className="mt-6 text-xs leading-relaxed text-muted-foreground">Compare available models and prices from local shops.</p>
-        </aside>
-        <div className="min-w-0"><div className="mb-5 flex items-center justify-between"><h3 className="text-sm font-semibold">Shop by brand</h3>
-          <Link to="/category/$slug" params={{ slug: category.slug }} onClick={onNavigate} className="text-xs underline">See all</Link></div>
-          <BrandTiles category={category} onNavigate={onNavigate} />
+  if (category.brandTiles?.length)
+    return (
+      <div
+        id={menuId}
+        role="region"
+        aria-label={`${category.name} menu`}
+        onPointerEnter={onEnter}
+        onPointerLeave={onLeave}
+        className={cn(
+          "absolute left-0 right-0 top-full z-40 max-h-[70vh] overflow-y-auto border-b border-border bg-surface",
+          open ? "block" : "hidden",
+        )}
+      >
+        <div className="shell grid gap-8 py-7 lg:grid-cols-[190px_minmax(0,1fr)]">
+          <aside className="border-r border-border pr-6">
+            <h3 className="text-sm font-semibold text-ink-800">
+              Explore {category.name.toLowerCase()}
+            </h3>
+            <Link
+              to="/category/$slug"
+              params={{ slug: category.slug }}
+              onClick={onNavigate}
+              className="mt-5 block text-sm underline underline-offset-4"
+            >
+              See all {category.name.toLowerCase()}
+            </Link>
+            {showShops ? (
+              <Link to="/shops" onClick={onNavigate} className="mt-4 block text-sm hover:underline">
+                Browse shops
+              </Link>
+            ) : null}
+            <p className="mt-6 text-xs leading-relaxed text-muted-foreground">
+              Compare available models and prices from local shops.
+            </p>
+          </aside>
+          <div className="min-w-0">
+            <div className="mb-5 flex items-center justify-between">
+              <h3 className="text-sm font-semibold">Shop by brand</h3>
+              <Link
+                to="/category/$slug"
+                params={{ slug: category.slug }}
+                onClick={onNavigate}
+                className="text-xs underline"
+              >
+                See all
+              </Link>
+            </div>
+            <BrandTiles category={category} onNavigate={onNavigate} />
+          </div>
         </div>
       </div>
-    </div>
-  );
+    );
 
   return (
     <div
@@ -251,7 +287,7 @@ export function Header() {
     }).data ?? [];
   const categories =
     apiCategories.data && apiCategories.data.length > 0
-      ? enrichCategoryIcons(apiCategories.data.map(mapApiCategoryToCatalog))
+      ? enrichCategoryIcons(populatedCategories(apiCategories.data.map(mapApiCategoryToCatalog)))
       : [];
   const shops =
     apiShops.data && apiShops.data.length > 0 ? apiShops.data.map(mapApiShopToCatalog) : [];
@@ -531,57 +567,74 @@ export function Header() {
         )}
       >
         <div className="shell flex items-center gap-1 overflow-visible py-2 text-sm">
-          <Link to="/paygo" className="rounded-full px-3 py-1.5 font-semibold text-ink-800 hover:bg-stage">PAYGO</Link>
-          <Link to="/trade-in" className="rounded-full px-3 py-1.5 font-medium text-ink-800 hover:bg-stage">Trade-in</Link>
+          <Link
+            to="/paygo"
+            className="rounded-full px-3 py-1.5 font-semibold text-ink-800 hover:bg-stage"
+          >
+            PAYGO
+          </Link>
+          <Link
+            to="/trade-in"
+            className="rounded-full px-3 py-1.5 font-medium text-ink-800 hover:bg-stage"
+          >
+            Trade-in
+          </Link>
           <Link
             to="/deals"
             className="rounded-full px-3 py-1.5 font-semibold text-brand-500 hover:bg-brand-100"
           >
             Deals
           </Link>
-          {categories.filter((category) => category.name !== "Loans" && category.name !== "Pay as you go (PAYGO)").slice(0, 7).map((category) => {
-            const promotion = menuPromotions.find((p) =>
-              matchesTarget(p, { categorySlug: category.slug }),
-            );
-            const hasMenu = Boolean(
-              category.subcategories.length || category.brands.length || shops.length || promotion,
-            );
-            return (
-              <div
-                key={category.slug}
-                onPointerEnter={() => hasMenu && showMenu(category.slug)}
-                onPointerLeave={scheduleMenuClose}
-                onFocus={() => hasMenu && showMenu(category.slug)}
-                onBlur={(event) => {
-                  if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-                    scheduleMenuClose();
-                  }
-                }}
-              >
-                <Link
-                  to="/category/$slug"
-                  params={{ slug: category.slug }}
-                  className="inline-flex rounded-full px-3 py-1.5 font-medium text-ink-800 hover:bg-stage"
-                  aria-expanded={hasMenu ? openMenu === category.slug : undefined}
-                  aria-controls={hasMenu ? `mega-menu-${category.slug}` : undefined}
-                  onClick={closeMenu}
+          {categories
+            .filter(
+              (category) => category.name !== "Loans" && category.name !== "Pay as you go (PAYGO)",
+            )
+            .map((category) => {
+              const promotion = menuPromotions.find((p) =>
+                matchesTarget(p, { categorySlug: category.slug }),
+              );
+              const hasMenu = Boolean(
+                category.subcategories.length ||
+                category.brands.length ||
+                shops.length ||
+                promotion,
+              );
+              return (
+                <div
+                  key={category.slug}
+                  onPointerEnter={() => hasMenu && showMenu(category.slug)}
+                  onPointerLeave={scheduleMenuClose}
+                  onFocus={() => hasMenu && showMenu(category.slug)}
+                  onBlur={(event) => {
+                    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                      scheduleMenuClose();
+                    }
+                  }}
                 >
-                  {category.name}
-                </Link>
-                <MegaMenu
-                  slug={category.slug}
-                  categories={categories}
-                  shops={shops}
-                  promotion={promotion}
-                  open={openMenu === category.slug}
-                  menuId={`mega-menu-${category.slug}`}
-                  onEnter={() => showMenu(category.slug)}
-                  onLeave={scheduleMenuClose}
-                  onNavigate={closeMenu}
-                />
-              </div>
-            );
-          })}
+                  <Link
+                    to="/category/$slug"
+                    params={{ slug: category.slug }}
+                    className="inline-flex rounded-full px-3 py-1.5 font-medium text-ink-800 hover:bg-stage"
+                    aria-expanded={hasMenu ? openMenu === category.slug : undefined}
+                    aria-controls={hasMenu ? `mega-menu-${category.slug}` : undefined}
+                    onClick={closeMenu}
+                  >
+                    {category.name}
+                  </Link>
+                  <MegaMenu
+                    slug={category.slug}
+                    categories={categories}
+                    shops={shops}
+                    promotion={promotion}
+                    open={openMenu === category.slug}
+                    menuId={`mega-menu-${category.slug}`}
+                    onEnter={() => showMenu(category.slug)}
+                    onLeave={scheduleMenuClose}
+                    onNavigate={closeMenu}
+                  />
+                </div>
+              );
+            })}
           <Link
             to="/categories"
             className="rounded-full px-3 py-1.5 font-medium text-ink-800 hover:bg-stage"
@@ -719,18 +772,20 @@ export function Header() {
                     { label: "Help", to: "/help", icon: "question-circle-linear" },
                     { label: "Catalogs", to: "/catalogs", icon: "notebook-bookmark-linear" },
                     { label: "Categories", to: "/categories", icon: "widget-4-linear" },
-                  ].filter((item) => showShops || item.to !== "/shops").map((item) => (
-                    <Link
-                      key={item.label}
-                      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                      to={item.to as any}
-                      onClick={closeMobileNav}
-                      className="flex min-h-12 items-center gap-2.5 rounded-lg bg-ink-900 px-3 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-ink-800 active:bg-ink-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-300"
-                    >
-                      <Icon name={item.icon} className="h-5 w-5 shrink-0" />
-                      {item.label}
-                    </Link>
-                  ))}
+                  ]
+                    .filter((item) => showShops || item.to !== "/shops")
+                    .map((item) => (
+                      <Link
+                        key={item.label}
+                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                        to={item.to as any}
+                        onClick={closeMobileNav}
+                        className="flex min-h-12 items-center gap-2.5 rounded-lg bg-ink-900 px-3 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-ink-800 active:bg-ink-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-300"
+                      >
+                        <Icon name={item.icon} className="h-5 w-5 shrink-0" />
+                        {item.label}
+                      </Link>
+                    ))}
                 </nav>
               </section>
             </div>
