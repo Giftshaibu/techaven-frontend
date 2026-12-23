@@ -1,3 +1,5 @@
+import { buttonVariants } from "@/components/ui/button";
+import { IconButton } from "@/components/ui/icon-button";
 import { useShopsTabVisible } from "@/lib/techaven-hooks";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Icon } from "@/components/Icon";
@@ -33,10 +35,7 @@ function CartPage() {
     }))
     .filter((entry) => entry.product);
 
-  const subtotal = items.reduce(
-    (sum, i) => sum + (i.product?.price ?? 0) * i.line.quantity,
-    0,
-  );
+  const subtotal = items.reduce((sum, i) => sum + (i.product?.price ?? 0) * i.line.quantity, 0);
   const delivery = 0; // The orders API charges no delivery fee.
 
   return (
@@ -59,24 +58,21 @@ function CartPage() {
           <p className="mt-2 text-sm text-muted-foreground">
             Browse the shops and add a device to get started.
           </p>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <Link
-              to="/deals"
-              className="rounded-lg bg-brand-500 px-5 py-3 text-sm font-semibold text-white hover:bg-brand-700"
-            >
+          <div className="mt-6 grid gap-3 sm:grid-cols-2">
+            <Link to="/deals" className={buttonVariants({ className: "w-full" })}>
               Shop the deals
             </Link>
             {showShops ? (
               <Link
                 to="/shops"
-                className="rounded-lg border border-border px-5 py-3 text-sm font-semibold text-ink-800 hover:bg-stage"
+                className={buttonVariants({ variant: "outline", className: "w-full" })}
               >
                 Browse shops
               </Link>
             ) : (
               <Link
                 to="/products"
-                className="rounded-lg border border-border px-5 py-3 text-sm font-semibold text-ink-800 hover:bg-stage"
+                className={buttonVariants({ variant: "outline", className: "w-full" })}
               >
                 Browse products
               </Link>
@@ -106,25 +102,34 @@ function CartPage() {
                   </Link>
                   <p className="mt-1 text-sm font-bold text-ink-800">{formatMwk(product!.price)}</p>
                   <div className="mt-3 flex flex-wrap items-center gap-3">
-                    <label className="flex items-center gap-2 text-sm">
-                      Qty
-                      <input
-                        type="number"
-                        min={1}
-                        value={line.quantity}
-                        onChange={(e) =>
-                          void setQuantity(line.listingId, Number(e.target.value) || 1)
-                        }
-                        className="h-9 w-16 rounded-lg border border-border px-2"
-                      />
-                    </label>
-                    <button
-                      type="button"
-                      onClick={() => void remove(line.listingId)}
-                      className="text-sm font-semibold text-brand-500 hover:underline"
+                    <div
+                      className="inline-flex items-center rounded-lg border border-border"
+                      aria-label={`Quantity for ${product!.name}`}
                     >
-                      Remove
-                    </button>
+                      <IconButton
+                        icon="minus-circle-linear"
+                        label={`Decrease quantity of ${product!.name}`}
+                        disabled={line.quantity <= 1 || syncing}
+                        onClick={() =>
+                          void setQuantity(line.listingId, Math.max(1, line.quantity - 1))
+                        }
+                      />
+                      <span className="min-w-8 text-center text-sm tabular-nums" aria-live="polite">
+                        {line.quantity}
+                      </span>
+                      <IconButton
+                        icon="add-circle-linear"
+                        label={`Increase quantity of ${product!.name}`}
+                        disabled={syncing || product!.inStock === false}
+                        onClick={() => void setQuantity(line.listingId, line.quantity + 1)}
+                      />
+                    </div>
+                    <IconButton
+                      icon="trash-bin-trash-linear"
+                      label={`Remove ${product!.name}`}
+                      className="text-destructive"
+                      onClick={() => void remove(line.listingId)}
+                    />
                   </div>
                 </div>
               </li>
@@ -145,7 +150,7 @@ function CartPage() {
             </dl>
             <Link
               to="/checkout"
-              className="mt-6 block rounded-lg bg-brand-500 py-3.5 text-center text-sm font-semibold text-white hover:bg-brand-700"
+              className={buttonVariants({ size: "lg", className: "mt-6 w-full" })}
             >
               Checkout
             </Link>
