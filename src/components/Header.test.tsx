@@ -112,3 +112,17 @@ describe("live header", () => {
     },
   );
 });
+
+it("omits empty category navigation and keeps Smartwatches beyond the former seven-category cap", () => {
+  state.categories = Array.from({ length: 10 }, (_, index) => ({
+    id: index + 1,
+    slug: `category-${index}`,
+    name: index === 9 ? "Smartwatches" : `Category ${index}`,
+    brands: [{ slug: "fixture", name: "Fixture", image: null, product_count: index === 0 ? 0 : 6 }],
+  }));
+  act(() => root.render(<Header />));
+  expect(container.querySelector('a[aria-controls="mega-menu-category-0"]')).toBeNull();
+  expect(container.querySelector('a[aria-controls="mega-menu-category-9"]')?.textContent).toContain(
+    "Smartwatches",
+  );
+});

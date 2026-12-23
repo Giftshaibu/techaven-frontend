@@ -79,7 +79,10 @@ it("renders the documented WhatsApp brand exception accessibly at peer size", ()
   expect(html).toContain('fill="currentColor"');
   expect(html).toContain('class="size-4"');
   expect(html).toContain('viewBox="0 0 24 24"');
-  const handoff = readFileSync("evidence/UI-D1/HANDOFF.md", "utf8");
+  const handoff = readFileSync(
+    "../TECHAVEN_CLAUDE_CODEX_WORKFLOW/evidence/UI-D1/HANDOFF.md",
+    "utf8",
+  );
   expect(handoff).toContain("src/components/icons/WhatsAppIcon.tsx");
   expect(handoff).toContain("WhatsApp brand mark only");
   expect(readFileSync("src/components/Footer.tsx", "utf8")).toMatch(

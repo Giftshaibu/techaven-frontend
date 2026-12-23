@@ -2,7 +2,9 @@
 import { act, createElement, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
-import { ProductGrid } from "./ProductGrid";
+import { ImageStage } from "./ImageStage";
+import { ProductCard } from "./ProductCard";
+import { ProductGrid, ProductRail } from "./ProductGrid";
 import type { CatalogProduct } from "@/lib/catalog-api";
 
 vi.mock("@tanstack/react-router", () => ({
@@ -102,4 +104,54 @@ it("does not reset image priority after an inline promotion", () => {
     "lazy",
   ]);
   expect(images.filter((image) => image.getAttribute("fetchpriority") === "high")).toHaveLength(1);
+});
+
+it("keeps labelled save and compare controls and never adds a card basket action", () => {
+  render(false);
+  const card = host.querySelector("article")!;
+  expect(card.querySelectorAll("button")).toHaveLength(2);
+  expect(
+    card.querySelector('button[aria-label="Save Fixture 0 to your list"][aria-pressed="false"]'),
+  ).not.toBeNull();
+  expect(
+    card.querySelector('button[aria-label="Add Fixture 0 to compare"][aria-pressed="false"]'),
+  ).not.toBeNull();
+  expect(card.querySelector('button[aria-label*="basket"]')).toBeNull();
+});
+it("reserves metadata slots but shows ratings and sellers only from real data", () => {
+  render(false);
+  act(() => root.render(<ProductCard product={{ ...products[0]!, reviews: 0, rating: 0 }} />));
+  expect(host.textContent).not.toContain("0.0");
+  expect(host.textContent).not.toContain("From ");
+  const emptySlot = host.querySelector("h3")!.nextElementSibling!.nextElementSibling!;
+  expect(emptySlot.className).toContain("h-4");
+  act(() => root.render(<ProductCard product={{ ...products[0]!, shopName: "Real shop" }} />));
+  expect(host.textContent).toContain("From Real shop");
+  expect(host.textContent).toContain("4.0");
+});
+it("hides empty grids and rails", () => {
+  render(false);
+  act(() =>
+    root.render(
+      <>
+        <ProductGrid products={[]} />
+        <ProductRail products={[]} />
+      </>,
+    ),
+  );
+  expect(host.children).toHaveLength(0);
+});
+
+it("blends contained photos only and keeps missing photos on the same square stage", () => {
+  render(false);
+  const image = host.querySelector("img")!;
+  expect(image.className).toContain("mix-blend-multiply");
+  expect(image.className).toContain("object-contain");
+  expect(image.className).toContain("p-[8%]");
+  act(() => root.render(<ImageStage src="/photo.jpg" fit="cover" />));
+  expect(host.querySelector("img")!.className).not.toContain("mix-blend-multiply");
+  act(() => root.render(<ImageStage />));
+  expect(host.textContent).toContain("Photo unavailable");
+  expect(host.firstElementChild!.className).toContain("aspect-square");
+  expect(host.firstElementChild!.className).toContain("bg-stage");
 });

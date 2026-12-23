@@ -7,6 +7,7 @@ import { ShopProductPreview } from "./ShopProductPreview";
 const mock = vi.hoisted(() => ({ fetch: vi.fn() }));
 vi.mock("@/lib/resolve-catalog", () => ({ fetchShopProducts: mock.fetch }));
 vi.mock("@tanstack/react-router", () => ({
+  useNavigate: () => vi.fn(),
   Link: ({
     children,
     params,
@@ -18,6 +19,13 @@ vi.mock("@tanstack/react-router", () => ({
   }) => <a href={`/product/${params.slug}?listing=${search.listing}`}>{children}</a>,
 }));
 vi.mock("./ImageStage", () => ({ ImageStage: ({ alt }: { alt: string }) => <span>{alt}</span> }));
+vi.mock("@/lib/compare", () => ({
+  useCompareSelection: () => ({ toggle: vi.fn(), isSelected: () => false }),
+}));
+vi.mock("@/lib/saved", () => ({
+  useSavedSlugs: () => ({ slugs: [], signedIn: false }),
+  useToggleSaved: () => ({ mutate: vi.fn() }),
+}));
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 let root: Root | undefined;
 let intersect: IntersectionObserverCallback;
@@ -74,6 +82,8 @@ it("waits until near the screen and uses only the requested shop offer", async (
         slug: "phone",
         name: "Phone",
         category: "smartphones",
+        rating: 0,
+        reviews: 0,
         offers: [
           { id: 10, shop: { id: 1 }, price: 100, quantity: 1, condition: "new" },
           { id: 20, shop: { id: 2 }, price: 900, quantity: 1, condition: "new" },
@@ -88,6 +98,8 @@ it("waits until near the screen and uses only the requested shop offer", async (
   await reveal();
   expect(mock.fetch).toHaveBeenCalledWith(2, 1, 6);
   expect(host.querySelector("a")?.href).toContain("listing=20");
+  expect(host.querySelector('[data-variant="compact"]')).not.toBeNull();
+  expect(host.querySelectorAll("article button")).toHaveLength(2);
   expect(host.textContent).toContain("900");
   expect(host.textContent).not.toContain("100");
 });
@@ -95,7 +107,7 @@ it("shows an empty state without inventing inventory", async () => {
   mock.fetch.mockResolvedValue({ products: [] });
   const host = await mount();
   await reveal();
-  expect(host.textContent).toContain("No products available yet");
+  expect(host.children).toHaveLength(0);
 });
 it("keeps a recoverable error instead of a misleading empty shop", async () => {
   mock.fetch.mockRejectedValue(new Error("Offline"));
