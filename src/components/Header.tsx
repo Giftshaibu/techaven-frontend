@@ -289,6 +289,12 @@ export function Header() {
     apiCategories.data && apiCategories.data.length > 0
       ? enrichCategoryIcons(populatedCategories(apiCategories.data.map(mapApiCategoryToCatalog)))
       : [];
+  // Leave room for quick links and More even at the 1024px desktop breakpoint.
+  const navigationCategories = categories.filter(
+    (category) => category.name !== "Loans" && category.name !== "Pay as you go (PAYGO)",
+  );
+  const inlineCategories = navigationCategories.slice(0, 4);
+  const moreCategories = navigationCategories.slice(4);
   const shops =
     apiShops.data && apiShops.data.length > 0 ? apiShops.data.map(mapApiShopToCatalog) : [];
   const [announcement, setAnnouncement] = useState(true);
@@ -585,62 +591,75 @@ export function Header() {
           >
             Deals
           </Link>
-          {categories
-            .filter(
-              (category) => category.name !== "Loans" && category.name !== "Pay as you go (PAYGO)",
-            )
-            .map((category) => {
-              const promotion = menuPromotions.find((p) =>
-                matchesTarget(p, { categorySlug: category.slug }),
-              );
-              const hasMenu = Boolean(
-                category.subcategories.length ||
-                category.brands.length ||
-                shops.length ||
-                promotion,
-              );
-              return (
-                <div
-                  key={category.slug}
-                  onPointerEnter={() => hasMenu && showMenu(category.slug)}
-                  onPointerLeave={scheduleMenuClose}
-                  onFocus={() => hasMenu && showMenu(category.slug)}
-                  onBlur={(event) => {
-                    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-                      scheduleMenuClose();
-                    }
-                  }}
+          {inlineCategories.map((category) => {
+            const promotion = menuPromotions.find((p) =>
+              matchesTarget(p, { categorySlug: category.slug }),
+            );
+            const hasMenu = Boolean(
+              category.subcategories.length || category.brands.length || shops.length || promotion,
+            );
+            return (
+              <div
+                key={category.slug}
+                onPointerEnter={() => hasMenu && showMenu(category.slug)}
+                onPointerLeave={scheduleMenuClose}
+                onFocus={() => hasMenu && showMenu(category.slug)}
+                onBlur={(event) => {
+                  if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                    scheduleMenuClose();
+                  }
+                }}
+              >
+                <Link
+                  to="/category/$slug"
+                  params={{ slug: category.slug }}
+                  className="inline-flex max-w-32 truncate rounded-full px-3 py-1.5 font-medium text-ink-800 hover:bg-stage"
+                  aria-expanded={hasMenu ? openMenu === category.slug : undefined}
+                  aria-controls={hasMenu ? `mega-menu-${category.slug}` : undefined}
+                  onClick={closeMenu}
                 >
-                  <Link
-                    to="/category/$slug"
-                    params={{ slug: category.slug }}
-                    className="inline-flex rounded-full px-3 py-1.5 font-medium text-ink-800 hover:bg-stage"
-                    aria-expanded={hasMenu ? openMenu === category.slug : undefined}
-                    aria-controls={hasMenu ? `mega-menu-${category.slug}` : undefined}
-                    onClick={closeMenu}
-                  >
-                    {category.name}
-                  </Link>
-                  <MegaMenu
-                    slug={category.slug}
-                    categories={categories}
-                    shops={shops}
-                    promotion={promotion}
-                    open={openMenu === category.slug}
-                    menuId={`mega-menu-${category.slug}`}
-                    onEnter={() => showMenu(category.slug)}
-                    onLeave={scheduleMenuClose}
-                    onNavigate={closeMenu}
-                  />
-                </div>
-              );
-            })}
-          <Link
-            to="/categories"
-            className="rounded-full px-3 py-1.5 font-medium text-ink-800 hover:bg-stage"
-          >
-            More
-          </Link>
+                  {category.name}
+                </Link>
+                <MegaMenu
+                  slug={category.slug}
+                  categories={categories}
+                  shops={shops}
+                  promotion={promotion}
+                  open={openMenu === category.slug}
+                  menuId={`mega-menu-${category.slug}`}
+                  onEnter={() => showMenu(category.slug)}
+                  onLeave={scheduleMenuClose}
+                  onNavigate={closeMenu}
+                />
+              </div>
+            );
+          })}
+          <details className="relative shrink-0" data-category-more>
+            <summary className="cursor-pointer rounded-full px-3 py-1.5 font-medium text-ink-800 hover:bg-stage">
+              More
+            </summary>
+            <div className="absolute right-0 top-full z-50 w-56 rounded-xl border border-border bg-surface p-2 shadow-lg">
+              {moreCategories.map((category) => (
+                <Link
+                  key={category.slug}
+                  to="/category/$slug"
+                  params={{ slug: category.slug }}
+                  className="block truncate rounded-lg px-3 py-2 hover:bg-stage"
+                  onClick={(event) =>
+                    event.currentTarget.closest("details")?.removeAttribute("open")
+                  }
+                >
+                  {category.name}
+                </Link>
+              ))}
+              <Link
+                to="/categories"
+                className="block rounded-lg px-3 py-2 font-semibold hover:bg-stage"
+              >
+                All categories
+              </Link>
+            </div>
+          </details>
         </div>
       </div>
 

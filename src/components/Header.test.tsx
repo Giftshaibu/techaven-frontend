@@ -122,7 +122,9 @@ it("omits empty category navigation and keeps Smartwatches beyond the former sev
   }));
   act(() => root.render(<Header />));
   expect(container.querySelector('a[aria-controls="mega-menu-category-0"]')).toBeNull();
-  expect(container.querySelector('a[aria-controls="mega-menu-category-9"]')?.textContent).toContain(
-    "Smartwatches",
-  );
+  const more = container.querySelector("[data-category-more]")!;
+  expect(container.querySelectorAll('a[aria-controls^="mega-menu-category-"]')).toHaveLength(4);
+  expect(more.querySelectorAll("a")).toHaveLength(6);
+  expect(more.textContent).toContain("Smartwatches");
+  expect(container.querySelector('a[aria-controls="mega-menu-category-9"]')).toBeNull();
 });

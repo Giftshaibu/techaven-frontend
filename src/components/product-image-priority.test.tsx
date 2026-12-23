@@ -118,16 +118,19 @@ it("keeps labelled save and compare controls and never adds a card basket action
   ).not.toBeNull();
   expect(card.querySelector('button[aria-label*="basket"]')).toBeNull();
 });
-it("reserves metadata slots but shows ratings and sellers only from real data", () => {
+it("uses one seller slot with inline real ratings and no separate rating row", () => {
   render(false);
   act(() => root.render(<ProductCard product={{ ...products[0]!, reviews: 0, rating: 0 }} />));
   expect(host.textContent).not.toContain("0.0");
   expect(host.textContent).not.toContain("From ");
-  const emptySlot = host.querySelector("h3")!.nextElementSibling!.nextElementSibling!;
+  const emptySlot = host.querySelector("h3")!.nextElementSibling!;
   expect(emptySlot.className).toContain("h-4");
   act(() => root.render(<ProductCard product={{ ...products[0]!, shopName: "Real shop" }} />));
   expect(host.textContent).toContain("From Real shop");
-  expect(host.textContent).toContain("4.0");
+  expect(emptySlot.nextElementSibling!.className).not.toContain("h-4");
+  const sellerSlot = host.querySelector("h3")!.nextElementSibling!;
+  expect(sellerSlot.textContent).toContain("From Real shop");
+  expect(sellerSlot.textContent).toContain("4.0");
 });
 it("hides empty grids and rails", () => {
   render(false);

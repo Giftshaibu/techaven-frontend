@@ -109,16 +109,17 @@ export function ProductCard({
           </Link>
         </h3>
 
-        <p className="mt-1 h-4 truncate text-xs text-muted-foreground">
-          {catalogProduct.shopName ? `From ${catalogProduct.shopName}` : null}
-        </p>
-        <div className="mt-1 h-4 text-xs text-muted-foreground">
+        <div className="mt-1 flex h-4 min-w-0 items-center gap-1 text-xs text-muted-foreground">
+          {catalogProduct.shopName ? (
+            <span className="min-w-0 truncate">From {catalogProduct.shopName}</span>
+          ) : null}
           {product.reviews > 0 ? (
-            <p className="flex items-center gap-1">
+            <span className="flex shrink-0 items-center gap-1">
+              {catalogProduct.shopName ? <span aria-hidden="true">?</span> : null}
               <Icon name="star-bold" className="h-3.5 w-3.5 text-rating" />
               <span className="font-semibold text-ink-800">{product.rating.toFixed(1)}</span>
               <span>({product.reviews})</span>
-            </p>
+            </span>
           ) : null}
         </div>
 

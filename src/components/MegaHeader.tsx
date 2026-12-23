@@ -109,7 +109,7 @@ export function MegaHeader({
 
         {stages.length || media.length ? (
           <div className="relative">
-            <div className="flex items-end gap-4 lg:-mr-24">
+            <div className="flex min-w-0 items-end gap-4">
               {(media.length ? media : stages.map((category) => ({ category, src: "", alt: "" })))
                 .slice(0, 3)
                 .map((item, i) => (
