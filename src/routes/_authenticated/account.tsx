@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { Outlet, createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -33,30 +34,21 @@ function AccountLayout() {
 
   return (
     <section className="shell py-10 md:py-14">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-sm font-semibold tracking-normal text-brand-500">Your account</p>
-          <h1 className="mt-2 break-all text-xl md:text-3xl font-extrabold tracking-tight text-ink-800 md:text-4xl">
-            {user?.email}
-          </h1>
-        </div>
-        <button
-          type="button"
-          onClick={handleSignOut}
-          className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-ink-800 hover:bg-stage"
-        >
-          <Icon name="logout-2-linear" className="h-4 w-4" />
-          Sign out
-        </button>
-      </div>
+      <h1 className="text-3xl font-extrabold tracking-tight text-ink-800 md:text-4xl">Account</h1>
+      <p className="mt-2 break-words text-sm text-muted-foreground [overflow-wrap:anywhere]">
+        {[user?.name, user?.email].filter(Boolean).join(" \u00b7 ")}
+      </p>
 
-      <nav className="mt-6 flex flex-wrap gap-1 border-b border-border">
+      <nav
+        aria-label="Account navigation"
+        className="mt-6 grid grid-cols-3 gap-1 border-b border-border"
+      >
         {tabs.map((tab) => (
           <Link
             key={tab.to}
             to={tab.to}
             activeOptions={{ exact: tab.to === "/account" }}
-            activeProps={{ className: "border-brand-500 text-ink-800" }}
+            activeProps={{ className: "border-brand-500 text-ink-800", "aria-current": "page" }}
             inactiveProps={{ className: "border-transparent text-muted-foreground" }}
             className="-mb-px inline-flex items-center gap-2 border-b-2 px-3 py-3 text-sm font-semibold hover:text-ink-800"
           >
@@ -66,6 +58,17 @@ function AccountLayout() {
         ))}
       </nav>
 
+      <div className="mt-4 border-b border-border pb-4">
+        <Button
+          variant="ghost"
+          type="button"
+          onClick={handleSignOut}
+          className="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm text-muted-foreground hover:bg-stage"
+        >
+          <Icon name="logout-2-linear" className="h-4 w-4" />
+          Sign out
+        </Button>
+      </div>
       <div className="mt-8">
         <Outlet />
       </div>

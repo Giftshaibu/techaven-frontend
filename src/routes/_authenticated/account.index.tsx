@@ -1,3 +1,5 @@
+import { Button } from "@/components/ui/button";
+import { IconButton } from "@/components/ui/icon-button";
 import { AccountPaymentMethods } from "@/components/PaymentMethods";
 import { AddressDrawer } from "@/components/AddressDrawer";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -82,7 +84,7 @@ function AccountDetails() {
   useEffect(() => {
     const customer = profile.data;
     if (!adding || editing !== null || !customer) return;
-    setForm(previous => ({
+    setForm((previous) => ({
       ...previous,
       recipient: previous.recipient || customer.name || "",
       phone: previous.phone || customer.phone_number || "",
@@ -159,7 +161,9 @@ function AccountDetails() {
             <span className="mb-1.5 block text-sm font-semibold tracking-normal text-ink-800">
               Email
             </span>
-            <p className="text-sm text-ink-800">{user?.email}</p>
+            <p className="break-words text-sm text-ink-800 [overflow-wrap:anywhere]">
+              {user?.email}
+            </p>
           </div>
         </div>
         <button
@@ -201,7 +205,15 @@ function AccountDetails() {
           <button
             type="button"
             disabled={setup.data?.requires_address}
-            onClick={() => { setEditing(null); setForm({ ...emptyAddress, recipient: profile.data?.name ?? "", phone: profile.data?.phone_number ?? "" }); setAdding(true); }}
+            onClick={() => {
+              setEditing(null);
+              setForm({
+                ...emptyAddress,
+                recipient: profile.data?.name ?? "",
+                phone: profile.data?.phone_number ?? "",
+              });
+              setAdding(true);
+            }}
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-500 hover:underline"
           >
             <Icon name={adding ? "close-circle-linear" : "add-circle-linear"} className="h-4 w-4" />
@@ -213,8 +225,8 @@ function AccountDetails() {
           <ul className="mt-5 space-y-3">
             {addresses.data.map((a) => (
               <li key={a.id} className="rounded-2xl border border-border p-4">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0 break-words [overflow-wrap:anywhere]">
                     <p className="text-sm font-semibold text-ink-800">
                       {a.label} · {a.name}
                       {a.is_default ? (
@@ -227,25 +239,39 @@ function AccountDetails() {
                       {[a.address, a.region, a.city].filter(Boolean).join(", ")} · {a.phone}
                     </p>
                   </div>
-                  <div className="flex shrink-0 gap-2">
-                    <button type="button" className="text-xs underline" onClick={() => { setEditing(a.id); setForm(apiAddressToForm(a)); setAdding(true); }}>Edit</button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                      variant="ghost"
+                      type="button"
+                      className="min-h-11 rounded-lg px-3 text-sm underline"
+                      onClick={() => {
+                        setEditing(a.id);
+                        setForm(apiAddressToForm(a));
+                        setAdding(true);
+                      }}
+                    >
+                      Edit
+                    </Button>
                     {!a.is_default ? (
-                      <button
+                      <Button
+                        variant="ghost"
                         type="button"
                         onClick={() => makeDefault.mutate(a.id)}
-                        className="text-xs font-semibold text-brand-500 hover:underline"
+                        className="min-h-11 rounded-lg px-3 text-sm font-semibold text-brand-500 hover:underline"
                       >
                         Make default
-                      </button>
+                      </Button>
                     ) : null}
-                    <button
-                      type="button"
-                      onClick={() => removeAddress.mutate(a.id)}
-                      aria-label={`Remove ${a.label} address`}
-                      className="text-muted-foreground hover:text-destructive"
-                    >
-                      <Icon name="trash-bin-trash-linear" className="h-4 w-4" />
-                    </button>
+                    <IconButton
+                      icon="trash-bin-trash-linear"
+                      label={`Remove ${a.label} address`}
+                      disabled={removeAddress.isPending}
+                      onClick={() => {
+                        if (window.confirm(`Remove ${a.label} address?`))
+                          removeAddress.mutate(a.id);
+                      }}
+                      className="text-destructive hover:bg-danger-soft"
+                    />
                   </div>
                 </div>
               </li>
@@ -257,10 +283,17 @@ function AccountDetails() {
           </p>
         )}
 
-        <AddressDrawer key={editing ?? "new"} open={adding} close={() => setAdding(false)}
-          title={editing === null ? "Add address" : "Edit address"} value={form}
-          onChange={setForm} onSave={() => addAddress.mutate()} busy={addAddress.isPending}
-          savedPhone={profile.data?.phone_number ?? undefined} />
+        <AddressDrawer
+          key={editing ?? "new"}
+          open={adding}
+          close={() => setAdding(false)}
+          title={editing === null ? "Add address" : "Edit address"}
+          value={form}
+          onChange={setForm}
+          onSave={() => addAddress.mutate()}
+          busy={addAddress.isPending}
+          savedPhone={profile.data?.phone_number ?? undefined}
+        />
       </div>
       <AccountPaymentMethods disabled={Boolean(setup.data?.requires_address)} />
     </div>

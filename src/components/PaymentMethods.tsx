@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { TechavenLoader } from "@/components/TechavenLoader";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -183,14 +184,17 @@ export function AccountPaymentMethods({ disabled = false }: { disabled?: boolean
                 </p>
                 <p>{method.phone_number}</p>
               </div>
-              <button
+              <Button
+                variant="ghost"
                 aria-label={`Remove payment method ${method.phone_number}`}
                 disabled={remove.isPending}
-                className="min-h-11 text-sm text-brand-500"
-                onClick={() => remove.mutate(method.id)}
+                className="min-h-11 rounded-lg px-3 text-sm text-destructive hover:bg-danger-soft"
+                onClick={() => {
+                  if (window.confirm("Remove this payment method?")) remove.mutate(method.id);
+                }}
               >
                 Remove
-              </button>
+              </Button>
             </li>
           ))}
         </ul>
