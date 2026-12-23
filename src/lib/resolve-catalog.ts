@@ -5,6 +5,7 @@ import {
   getShop,
   type ProductsQuery,
 } from "@/integrations/techaven/customer";
+import { TechavenApiError } from "@/integrations/techaven/client";
 import { getCategory, getShop as getMockShop } from "@/data/catalog";
 import type { Category } from "@/data/catalog";
 import {
@@ -18,24 +19,45 @@ import {
   type CatalogShop,
 } from "@/lib/catalog-api";
 
-export async function resolveProduct(slug: string): Promise<CatalogProduct | null> {
+/** True only when the API confirms the record does not exist. */
+export function isNotFoundError(error: unknown): boolean {
+  return error instanceof TechavenApiError && error.status === 404;
+}
+
+/**
+ * Runs a catalogue request, retrying once after a short pause on network
+ * errors, timeouts and 5xx. A confirmed 404 becomes `null` (shown as "not
+ * found"); any other failure is thrown so the route's error screen offers
+ * "Try again" instead of wrongly telling the shopper the page doesn't exist.
+ */
+export async function fetchOrNull<T>(
+  request: () => Promise<T>,
+  retryDelayMs = 400,
+): Promise<T | null> {
   try {
-    const api = await getMarketplaceDevice(slug);
-    return mapMarketplaceDeviceToCatalog(api);
-  } catch {
-    return null;
+    return await request();
+  } catch (error) {
+    if (isNotFoundError(error)) return null;
+    await new Promise((resolve) => setTimeout(resolve, retryDelayMs));
+    try {
+      return await request();
+    } catch (retryError) {
+      if (isNotFoundError(retryError)) return null;
+      throw retryError;
+    }
   }
+}
+
+export async function resolveProduct(slug: string): Promise<CatalogProduct | null> {
+  const api = await fetchOrNull(() => getMarketplaceDevice(slug));
+  return api ? mapMarketplaceDeviceToCatalog(api) : null;
 }
 
 export async function resolveShop(slug: string): Promise<CatalogShop | null> {
   const id = parseApiShopId(slug);
   if (id != null) {
-    try {
-      const api = await getShop(id);
-      return mapApiShopToCatalog(api);
-    } catch {
-      return null;
-    }
+    const api = await fetchOrNull(() => getShop(id));
+    return api ? mapApiShopToCatalog(api) : null;
   }
   const mock = getMockShop(slug);
   if (!mock) return null;
@@ -85,8 +107,18 @@ export async function fetchProductsPage(page = 1, limit = 30) {
   return { products, pagination: data.pagination };
 }
 
-export async function fetchCategoryProducts(categoryId: number, page = 1, limit = 30, brand?: string) {
-  const data = await getMarketplaceDevices({ category_id: categoryId, page, limit, ...(brand ? { brand } : {}) });
+export async function fetchCategoryProducts(
+  categoryId: number,
+  page = 1,
+  limit = 30,
+  brand?: string,
+) {
+  const data = await getMarketplaceDevices({
+    category_id: categoryId,
+    page,
+    limit,
+    ...(brand ? { brand } : {}),
+  });
   const products = (data.devices ?? []).map(mapMarketplaceDeviceToCatalog);
   return { products, pagination: data.pagination };
 }
@@ -127,7 +159,9 @@ export async function fetchProductListing(
   const products = (data.devices ?? []).map(mapMarketplaceDeviceToCatalog);
   const hasMore =
     paginationHasNext(page, data.pagination) ||
-    (products.length >= limit && !paginationHasNext(page, data.pagination) && data.pagination == null);
+    (products.length >= limit &&
+      !paginationHasNext(page, data.pagination) &&
+      data.pagination == null);
   return { products, page, hasMore, sort };
 }
 
