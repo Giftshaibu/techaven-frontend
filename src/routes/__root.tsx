@@ -137,9 +137,11 @@ function RootComponent() {
   const isPortal = useRouterState({
     select: (state) => state.location.pathname.startsWith("/portal"),
   });
-  const isAuth = useRouterState({
+  const hideFooter = useRouterState({
     select: (state) =>
-      state.location.pathname === "/auth" || state.location.pathname.startsWith("/auth/"),
+      ["/checkout", "/checkout/"].includes(state.location.pathname) ||
+      state.location.pathname === "/auth" ||
+      state.location.pathname.startsWith("/auth/"),
   });
   if (isPortal) {
     return (
@@ -160,7 +162,7 @@ function RootComponent() {
               {/* Required: nested routes render here. */}
               <Outlet />
             </main>
-            {!isAuth && <Footer />}
+            {!hideFooter && <Footer />}
           </div>
           <CustomerExperience />
           <CompareBar />

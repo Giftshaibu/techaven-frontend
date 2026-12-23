@@ -1,4 +1,4 @@
-import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
+import { Button } from "@/components/ui/button";
 import { getCommerceConfig } from "@/lib/manual-payments";
 import { AddressDrawer } from "@/components/AddressDrawer";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -249,13 +249,17 @@ function CheckoutPage() {
     <section className="shell py-10 md:py-14">
       <h1 className="text-3xl font-extrabold tracking-tight text-ink-800 md:text-4xl">Checkout</h1>
 
-      <ol className="mt-6 flex flex-wrap items-center gap-3 text-sm">
+      <ol className="mt-6 grid grid-cols-3 items-center gap-2 text-sm">
         {[
-          { n: 1, label: "Delivery details" },
+          { n: 1, label: "Delivery" },
           { n: 2, label: "Payment" },
           { n: 3, label: "Review" },
         ].map((s) => (
-          <li key={s.n} className="flex items-center gap-2">
+          <li
+            key={s.n}
+            className="flex min-w-0 items-center gap-2"
+            aria-current={step === s.n ? "step" : undefined}
+          >
             <span
               className={cn(
                 "grid h-7 w-7 place-items-center rounded-full text-xs font-bold",
@@ -264,17 +268,22 @@ function CheckoutPage() {
             >
               {s.n}
             </span>
-            <span className={step === s.n ? "font-semibold text-ink-800" : "text-muted-foreground"}>
+            <span
+              className={cn(
+                "min-w-0 text-xs sm:text-sm",
+                step !== s.n && "hidden sm:inline",
+                step === s.n ? "font-semibold text-ink-800" : "text-muted-foreground",
+              )}
+            >
               {s.label}
             </span>
-            {s.n < 3 ? <span className="mx-1 h-px w-6 bg-border" /> : null}
           </li>
         ))}
       </ol>
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[1.6fr_1fr] lg:items-start">
-        <div className="rounded-3xl bg-surface p-6 md:p-8">
-          {step !== 3 ? (
+        <div className="rounded-xl bg-surface p-4 sm:p-6 md:p-8">
+          {step === 1 ? (
             <div>
               <h2 className="text-lg font-bold text-ink-800">Where should we deliver?</h2>
 
@@ -290,7 +299,7 @@ function CheckoutPage() {
                     type="button"
                     onClick={() => setFulfilment(option.id)}
                     className={cn(
-                      "flex items-center gap-3 rounded-2xl border p-4 text-left text-sm font-semibold",
+                      "flex items-center gap-3 rounded-xl border p-4 text-left text-sm font-semibold",
                       fulfilment === option.id
                         ? "border-brand-500 bg-brand-100 text-brand-800"
                         : "border-border text-ink-800 hover:bg-stage",
@@ -302,14 +311,14 @@ function CheckoutPage() {
                 ))}
               </div>
 
-              <div className="mt-6 grid grid-cols-2 gap-3 xl:grid-cols-3">
+              <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 {(addresses.data ?? []).map((a) => (
                   <button
                     key={a.id}
                     type="button"
                     onClick={() => setAddressId(a.id)}
                     className={cn(
-                      "block h-full w-full rounded-xl border p-3 text-left",
+                      "block h-full w-full rounded-xl border p-4 text-left",
                       addressId === a.id
                         ? "border-brand-500 bg-brand-100"
                         : "border-border hover:bg-stage",
@@ -353,7 +362,7 @@ function CheckoutPage() {
                       <label
                         key={option.id ?? "techaven"}
                         className={cn(
-                          "flex cursor-pointer items-center gap-3 rounded-xl border p-3 text-left focus-within:ring-2 focus-within:ring-brand-500",
+                          "flex cursor-pointer items-center gap-3 rounded-xl border p-4 text-left focus-within:ring-2 focus-within:ring-brand-500",
                           courierId === option.id
                             ? "border-brand-500 bg-brand-100"
                             : "border-border hover:bg-stage",
@@ -381,7 +390,9 @@ function CheckoutPage() {
                           <span className="block text-sm font-semibold text-ink-800">
                             {option.name}
                           </span>
-                          {option.description ? (
+                          {option.description &&
+                          option.description.trim().toLowerCase() !==
+                            option.name.trim().toLowerCase() ? (
                             <span className="block truncate text-xs text-muted-foreground">
                               {option.description}
                             </span>
@@ -408,109 +419,99 @@ function CheckoutPage() {
                 savedPhone={profile.data?.phone_number ?? undefined}
               />
 
-              <button
-                type="button"
-                disabled={!deliveryComplete}
-                onClick={() => setStep(2)}
-                className="mt-7 rounded-lg bg-brand-500 px-5 py-3.5 text-[15px] font-semibold text-white hover:bg-brand-700 disabled:opacity-50"
-              >
-                Continue to payment
-              </button>
+              <div className="mt-7 flex items-stretch gap-3">
+                <Button asChild variant="outline" className="w-20 shrink-0">
+                  <Link to="/cart">Back</Link>
+                </Button>
+                <Button
+                  type="button"
+                  disabled={!deliveryComplete}
+                  onClick={() => setStep(2)}
+                  className="min-w-0 flex-1 whitespace-normal"
+                >
+                  Continue to payment
+                </Button>
+              </div>
             </div>
           ) : null}
 
-          <Sheet
-            open={step === 2}
-            onOpenChange={(open) => {
-              if (!open && step === 2) setStep(1);
-            }}
-          >
-            <SheetContent className="flex h-dvh w-full flex-col gap-0 p-0 sm:max-w-lg">
-              <header className="border-b border-border px-6 py-5">
-                <SheetTitle>Choose a payment method</SheetTitle>
-                <SheetDescription>Choose how you’ll pay for this order.</SheetDescription>
-              </header>
-              <div className="no-scrollbar min-h-0 grow overflow-y-auto px-6 py-4">
-                <fieldset className="mt-4 grid gap-2">
-                  <legend className="sr-only">Payment method</legend>
-                  {paymentOptions.map((option) => {
-                    const available = isAvailable(option.id);
-                    const soon = COMING_SOON.has(option.id);
-                    return (
-                      <label
-                        key={option.id}
-                        className="flex items-start gap-3 rounded-xl border border-border p-4 has-[:checked]:border-brand-500 has-[:disabled]:opacity-60"
-                      >
-                        <input
-                          type="radio"
-                          name="payment"
-                          value={option.id}
-                          checked={payment === option.id}
-                          disabled={!available}
-                          onChange={() => setPayment(option.id)}
-                          className="mt-3 accent-brand-500"
-                        />
-                        <span className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-lg border border-border bg-white">
-                          {option.logo ? (
-                            <img src={option.logo} alt="" className="size-full object-contain" />
-                          ) : (
-                            <Icon name="buildings-linear" className="size-6 text-ink-800" />
-                          )}
+          {step === 2 ? (
+            <div>
+              <h2 className="text-lg font-bold text-ink-800">Choose a payment method</h2>
+              <fieldset className="mt-4 grid gap-2">
+                <legend className="sr-only">Payment method</legend>
+                {paymentOptions.map((option) => {
+                  const available = isAvailable(option.id);
+                  const soon = COMING_SOON.has(option.id);
+                  return (
+                    <label
+                      key={option.id}
+                      className="flex items-start gap-3 rounded-xl border border-border p-4 has-[:checked]:border-brand-500 has-[:checked]:bg-brand-100 has-[:disabled]:opacity-60"
+                    >
+                      <input
+                        type="radio"
+                        name="payment"
+                        value={option.id}
+                        checked={payment === option.id}
+                        disabled={!available}
+                        onChange={() => setPayment(option.id)}
+                        className="mt-3 accent-brand-500"
+                      />
+                      <span className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-lg border border-border bg-white">
+                        {option.logo ? (
+                          <img src={option.logo} alt="" className="size-full object-contain" />
+                        ) : (
+                          <Icon name="buildings-linear" className="size-6 text-ink-800" />
+                        )}
+                      </span>
+                      <span className="min-w-0">
+                        <strong className="flex items-center gap-2 text-sm">
+                          {option.label}
+                          {soon ? (
+                            <span className="rounded-full bg-stage px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">
+                              Coming soon
+                            </span>
+                          ) : null}
+                        </strong>
+                        <span className="text-sm text-muted-foreground">
+                          {soon
+                            ? "Not available yet."
+                            : available
+                              ? option.hint
+                              : "Temporarily unavailable."}
                         </span>
-                        <span className="min-w-0">
-                          <strong className="flex items-center gap-2 text-sm">
-                            {option.label}
-                            {soon ? (
-                              <span className="rounded-full bg-stage px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">
-                                Coming soon
-                              </span>
-                            ) : null}
-                          </strong>
-                          <span className="text-sm text-muted-foreground">
-                            {soon
-                              ? "Not available yet."
-                              : available
-                                ? option.hint
-                                : "Temporarily unavailable."}
-                          </span>
-                        </span>
-                      </label>
-                    );
-                  })}
-                </fieldset>
-                {payment === "bank-transfer" && manualPaymentAvailable ? (
-                  <p className="mt-5 text-sm text-muted-foreground">
-                    After you place the order you'll see our bank accounts. Copy one to continue on
-                    WhatsApp.
-                  </p>
-                ) : null}
-              </div>
-              <footer className="flex flex-wrap gap-3 border-t border-border bg-surface p-4">
-                <button
+                      </span>
+                    </label>
+                  );
+                })}
+              </fieldset>
+              <div className="mt-7 flex items-stretch gap-3">
+                <Button
+                  variant="outline"
                   type="button"
                   onClick={() => setStep(1)}
-                  className="rounded-lg border border-border bg-surface px-5 py-3.5 text-[15px] font-semibold text-ink-800 hover:bg-stage"
+                  className="w-20 shrink-0"
                 >
                   Back
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
                   disabled={!canPay}
                   onClick={() => setStep(3)}
-                  className="rounded-lg bg-brand-500 px-5 py-3.5 text-[15px] font-semibold text-white hover:bg-brand-700"
+                  className="min-w-0 flex-1 whitespace-normal"
                 >
                   Review order
-                </button>
-              </footer>
-            </SheetContent>
-          </Sheet>
+                </Button>
+              </div>
+            </div>
+          ) : null}
 
           {step === 3 ? (
             <div>
               <h2 className="text-lg font-bold text-ink-800">Review your order</h2>
 
               <div className="mt-5 grid gap-4 sm:grid-cols-2">
-                <div className="rounded-2xl bg-stage p-4">
+                <div className="rounded-xl border border-border bg-surface p-4">
                   <p className="text-[13px] font-semibold tracking-normal text-ink-800">
                     {fulfilment === "pickup" ? "Collection contact" : "Delivering to"}
                   </p>
@@ -531,7 +532,7 @@ function CheckoutPage() {
                     <p className="mt-2 text-xs text-muted-foreground">{delivery.notes}</p>
                   ) : null}
                 </div>
-                <div className="rounded-2xl bg-stage p-4">
+                <div className="rounded-xl border border-border bg-surface p-4">
                   <p className="text-[13px] font-semibold tracking-normal text-ink-800">
                     Paying with
                   </p>
@@ -550,7 +551,7 @@ function CheckoutPage() {
                     <div className="w-16 shrink-0">
                       <ImageStage category={product.category} src={product.imageUrl} />
                     </div>
-                    <div className="min-w-0 flex-1">
+                    <div className="min-w-0 flex-1 whitespace-normal">
                       <p className="truncate text-sm font-semibold text-ink-800">{product.name}</p>
                       <p className="text-xs text-muted-foreground">
                         {product.shopName ?? product.shop} · Qty {line.quantity}
@@ -563,28 +564,33 @@ function CheckoutPage() {
                 ))}
               </ul>
 
-              <div className="mt-7 flex flex-wrap gap-3">
-                <button
+              <div className="mt-7 flex items-stretch gap-3">
+                <Button
+                  variant="outline"
                   type="button"
                   onClick={() => setStep(2)}
-                  className="rounded-lg border border-border bg-surface px-5 py-3.5 text-[15px] font-semibold text-ink-800 hover:bg-stage"
+                  className="w-20 shrink-0"
                 >
                   Back
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
                   disabled={placeOrder.isPending || !canPay}
                   onClick={() => placeOrder.mutate()}
-                  className="rounded-lg bg-ink-900 px-6 py-3.5 text-[15px] font-semibold text-white hover:bg-ink-800 disabled:opacity-60"
+                  className="min-w-0 flex-1 whitespace-normal"
                 >
-                  {placeOrder.isPending ? "Placing order…" : "Place order and pay"}
-                </button>
+                  {placeOrder.isPending
+                    ? "Placing order…"
+                    : payment === "airtel"
+                      ? "Place order and pay"
+                      : "Place order"}
+                </Button>
               </div>
             </div>
           ) : null}
         </div>
 
-        <aside className="h-fit rounded-3xl bg-surface p-6">
+        <aside className="h-fit rounded-xl bg-surface p-4 sm:p-6">
           <h2 className="text-lg font-bold text-ink-800">Order summary</h2>
           <dl className="mt-4 space-y-3 text-sm">
             <div className="flex justify-between">
