@@ -43,8 +43,10 @@ it("hides empty home deal and recommendation sections and excludes empty categor
     categories: [
       { slug: "audio", name: "Audio", brandTiles: [{ product_count: 0 }] },
       {
-        slug: "watches",
-        name: "Smartwatches",
+        slug: "wearables",
+        name: "Wearables",
+        productCount: 6,
+        apiCategoryIds: [40],
         brandTiles: [{ product_count: 6 }],
         icon: "watch-round-linear",
       },
@@ -57,7 +59,7 @@ it("hides empty home deal and recommendation sections and excludes empty categor
   expect(host.textContent).not.toContain("Hot deals this week");
   expect(host.textContent).not.toContain("Recommended for you");
   expect(host.textContent).not.toContain("Audio");
-  expect(host.textContent).toContain("Smartwatches");
+  expect(host.textContent).toContain("Wearables");
 });
 it("hides empty PDP metadata while preserving add to basket", async () => {
   const product = {

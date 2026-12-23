@@ -55,11 +55,13 @@ export function ProductRail({
   products,
   label = "Products",
   scrollOnDesktop = false,
+  compact = false,
   header,
 }: {
   products: Product[];
   label?: string;
   scrollOnDesktop?: boolean;
+  compact?: boolean;
   header?: ReactNode;
 }) {
   if (!products.length) return null;
@@ -77,11 +79,13 @@ export function ProductRail({
         <div
           key={`${p.slug}:${(p as { listingId?: number }).listingId ?? "catalogue"}`}
           className={cn(
-            "w-[72%] max-w-[280px] shrink-0 snap-start",
-            scrollOnDesktop ? "md:w-[240px]" : "md:w-auto md:max-w-none",
+            compact
+              ? "w-[160px] shrink-0 snap-start md:w-[200px]"
+              : "w-[72%] max-w-[280px] shrink-0 snap-start",
+            !compact && (scrollOnDesktop ? "md:w-[240px]" : "md:w-auto md:max-w-none"),
           )}
         >
-          <ProductCard product={p} />
+          <ProductCard product={p} compact={compact} />
         </div>
       ))}
     </HorizontalRail>

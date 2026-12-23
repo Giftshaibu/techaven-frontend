@@ -73,14 +73,22 @@ afterEach(() => {
 
 describe("live header", () => {
   it("returns keyboard focus to the category trigger when Escape closes a live menu", () => {
-    state.categories = [{ id: 1, name: "Smartphones" }];
+    state.categories = [
+      {
+        id: 1,
+        name: "Smartphones",
+        brands: [{ slug: "fixture", name: "Fixture", image: null, product_count: 1 }],
+      },
+    ];
     state.shops = [{ id: 1, name: "Mnex Electronics" }];
     act(() => root.render(<Header />));
-    const trigger = container.querySelector<HTMLAnchorElement>('a[aria-controls="mega-menu-c-1"]')!;
+    const trigger = container.querySelector<HTMLAnchorElement>(
+      'a[aria-controls="mega-menu-smartphones"]',
+    )!;
     act(() => trigger.focus());
     expect(trigger.getAttribute("aria-expanded")).toBe("true");
     const seller = Array.from(container.querySelectorAll<HTMLAnchorElement>("a")).find(
-      (a) => a.textContent === "Mnex Electronics",
+      (a) => a.textContent === "See all smartphones",
     )!;
     act(() => seller.focus());
     act(() =>
@@ -90,11 +98,11 @@ describe("live header", () => {
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
   });
 
-  it("keeps an empty category menu as a plain navigation link", () => {
-    state.categories = [{ id: 1, name: "Smartphones" }];
+  it("hides empty categories from navigation", () => {
+    state.categories = [{ id: 1, name: "Smartphones", brands: [] }];
     state.shops = [];
     act(() => root.render(<Header />));
-    expect(container.querySelector('[aria-controls="mega-menu-c-1"]')).toBeNull();
+    expect(container.querySelector('[aria-controls="mega-menu-smartphones"]')).toBeNull();
     expect(container.querySelector('[role="region"]')).toBeNull();
   });
   it.each(["loading", "error", "empty"])(
@@ -137,9 +145,9 @@ it("moves whole categories into More and restores them as row width grows", () =
     },
   );
   state.categories = Array.from({ length: 10 }, (_, index) => ({
-    id: index + 1,
+    id: index + 100,
     slug: `category-${index}`,
-    name: index === 9 ? "Smartwatches" : `Category ${index}`,
+    name: index === 9 ? "Watches" : `Category ${index}`,
     brands: [{ slug: "fixture", name: "Fixture", image: null, product_count: index === 0 ? 0 : 6 }],
   }));
   act(() => root.render(<Header />));
@@ -147,8 +155,8 @@ it("moves whole categories into More and restores them as row width grows", () =
   const more = container.querySelector("[data-category-more]")!;
   expect(container.querySelectorAll('a[aria-controls^="mega-menu-category-"]')).toHaveLength(3);
   expect(more.querySelectorAll("a")).toHaveLength(7);
-  expect(container.textContent).toContain("Smartwatches");
-  expect(more.textContent).toContain("Smartwatches");
+  expect(container.textContent).toContain("Watches");
+  expect(more.textContent).toContain("Watches");
   expect(container.querySelector('a[aria-controls="mega-menu-category-9"]')).toBeNull();
   act(() => {
     width = 1300;
@@ -165,5 +173,5 @@ it("moves whole categories into More and restores them as row width grows", () =
     width = 700;
     resize();
   });
-  expect(more.textContent).toContain("Smartwatches");
+  expect(more.textContent).toContain("Watches");
 });

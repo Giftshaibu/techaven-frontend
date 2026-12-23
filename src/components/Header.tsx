@@ -1,3 +1,4 @@
+import { customerCategories } from "@/lib/category-groups";
 import { IconButton } from "@/components/ui/icon-button";
 import { Button } from "@/components/ui/button";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -7,12 +8,7 @@ import { Icon } from "@/components/Icon";
 import type { Category, Shop } from "@/data/catalog";
 import { useAuth } from "@/lib/auth";
 import { useCart } from "@/lib/cart";
-import {
-  enrichCategoryIcons,
-  populatedCategories,
-  mapApiCategoryToCatalog,
-  mapApiShopToCatalog,
-} from "@/lib/catalog-api";
+import { mapApiShopToCatalog } from "@/lib/catalog-api";
 import { useShopsTabVisible, useTechavenCategories, useTechavenShops } from "@/lib/techaven-hooks";
 import { cn } from "@/lib/utils";
 import { ctaHref, getPromotions, matchesTarget, type Promotion } from "@/lib/cms/promotions";
@@ -286,7 +282,7 @@ export function Header() {
     }).data ?? [];
   const categories =
     apiCategories.data && apiCategories.data.length > 0
-      ? enrichCategoryIcons(populatedCategories(apiCategories.data.map(mapApiCategoryToCatalog)))
+      ? customerCategories(apiCategories.data)
       : [];
   // Keep financing links separate from the live category navigation.
   const navigationCategories = categories.filter(

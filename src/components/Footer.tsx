@@ -4,7 +4,8 @@ import { ContactInfo, TECHAVEN_PHONE } from "./ContactInfo";
 import { useQuery } from "@tanstack/react-query";
 import { techavenRequest } from "@/integrations/techaven/client";
 import { Link } from "@tanstack/react-router";
-import { categories } from "@/data/catalog";
+import { customerCategories } from "@/lib/category-groups";
+import { useTechavenCategories } from "@/lib/techaven-hooks";
 import { useShopsTabVisible } from "@/lib/techaven-hooks";
 
 const socialProfiles = [
@@ -56,6 +57,7 @@ function ContactLinks() {
 }
 
 export function Footer() {
+  const categories = customerCategories(useTechavenCategories().data ?? []);
   const config = useQuery({
     queryKey: ["footer-config"],
     queryFn: () =>

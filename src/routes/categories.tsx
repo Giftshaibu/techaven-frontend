@@ -1,12 +1,13 @@
 import { useShopsTabVisible } from "@/lib/techaven-hooks";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CategoryCard } from "@/components/CategoryTile";
+import { ProductRail } from "@/components/ProductGrid";
+import { customerCategories } from "@/lib/category-groups";
+import { fetchGroupProducts } from "@/lib/resolve-catalog";
 import { ImageStage } from "@/components/ImageStage";
 import { MegaHeader } from "@/components/MegaHeader";
 import { SectionHeader, ViewAllLink } from "@/components/SectionHeader";
 import { ShopCard } from "@/components/ShopCard";
 import { catalogs, popularBrands } from "@/data/catalog";
-import { enrichCategoryIcons, mapApiCategoryToCatalog } from "@/lib/catalog-api";
 import { getCategories, getShops } from "@/integrations/techaven/customer";
 import { mapApiShopToCatalog } from "@/lib/catalog-api";
 import { marketplaceMedia } from "@/data/media";
@@ -20,8 +21,14 @@ export const Route = createFileRoute("/categories")({
       getShops().catch(() => []),
       getPromotions("categories_hero"),
     ]);
+    const groups = await Promise.all(
+      customerCategories(categories).map(async (group) => ({
+        ...group,
+        products: await fetchGroupProducts(group.apiCategoryIds, undefined, 8),
+      })),
+    );
     return {
-      categories: enrichCategoryIcons(categories.map(mapApiCategoryToCatalog)),
+      categories: groups.filter((group) => group.products.length > 0),
       shops: shops.map(mapApiShopToCatalog),
       promotions,
     };
@@ -65,14 +72,17 @@ function CategoriesPage() {
         heroHeading="h1"
       />
 
-      <section className="shell py-10 md:py-14">
-        <SectionHeader title="All categories" />
-        <div className="grid grid-cols-2 gap-4 md:gap-5 lg:grid-cols-4">
-          {categories.map((c) => (
-            <CategoryCard key={c.slug} category={c} />
-          ))}
-        </div>
-      </section>
+      <div className="shell min-w-0 space-y-10 py-10 md:space-y-14 md:py-14">
+        {categories.map((group) => (
+          <section key={group.slug} className="min-w-0" aria-label={group.name}>
+            <SectionHeader
+              title={group.name}
+              action={<ViewAllLink to="/category/$slug" params={{ slug: group.slug }} />}
+            />
+            <ProductRail products={group.products} label={group.name} scrollOnDesktop compact />
+          </section>
+        ))}
+      </div>
 
       <section className="shell pb-10 md:pb-14">
         <SectionHeader title="Popular brands" />
@@ -133,18 +143,20 @@ function CategoriesPage() {
         </div>
       </section>
 
-      {showShops ? <section className="shell pb-12 md:pb-16">
-        <SectionHeader
-          title="Shops by specialty"
-          description="Go straight to a shop that focuses on what you need."
-          action={<ViewAllLink to="/shops" label="All shops" />}
-        />
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {shops.slice(0, 4).map((s) => (
-            <ShopCard key={s.slug} shop={s} />
-          ))}
-        </div>
-      </section> : null}
+      {showShops ? (
+        <section className="shell pb-12 md:pb-16">
+          <SectionHeader
+            title="Shops by specialty"
+            description="Go straight to a shop that focuses on what you need."
+            action={<ViewAllLink to="/shops" label="All shops" />}
+          />
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {shops.slice(0, 4).map((s) => (
+              <ShopCard key={s.slug} shop={s} />
+            ))}
+          </div>
+        </section>
+      ) : null}
     </>
   );
 }

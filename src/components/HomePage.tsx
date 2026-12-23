@@ -1,16 +1,11 @@
+import { homepageCategories } from "@/lib/category-groups";
 import { useEffect, useState } from "react";
 import { ContinueBrowsing } from "@/components/ContinueBrowsing";
-import { MobileShoppingBanner } from "@/components/MobileShoppingBanner";
 import { CategoryTile } from "@/components/CategoryTile";
 import { ProductRail } from "@/components/ProductGrid";
 import { SectionHeader, ViewAllLink } from "@/components/SectionHeader";
 import { TrustStrip } from "@/components/TrustStrip";
-import {
-  enrichCategoryIcons,
-  populatedCategories,
-  filterHotSales,
-  filterSpecialOffers,
-} from "@/lib/catalog-api";
+import { filterHotSales, filterSpecialOffers } from "@/lib/catalog-api";
 import { loadHomeFeed } from "@/lib/resolve-catalog";
 import { getPromotions } from "@/lib/cms/promotions";
 import { PromotionSlot } from "@/components/promotions/PromotionSlot";
@@ -67,14 +62,13 @@ export function HomePage({
 }) {
   const { categories, products, promotions, promoRails } = data;
   const [historyCleared, setHistoryCleared] = useState(0);
-  const navCategories = enrichCategoryIcons(populatedCategories(categories, products));
+  const navCategories = homepageCategories(categories);
   const hotDeals = filterHotSales(products).slice(0, 8);
   const hotFallback = hotDeals.length ? hotDeals : filterSpecialOffers(products).slice(0, 8);
   const recommended = products.slice(0, 8);
 
   return (
     <>
-      <MobileShoppingBanner promotions={promotions} />
       <div className="hidden md:block">
         <PromotionSlot
           placement="home_hero"
@@ -94,7 +88,7 @@ export function HomePage({
             action={<ViewAllLink to="/categories" label="All categories" />}
           />
           {navCategories.length ? (
-            <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-8">
+            <div className="grid min-w-0 grid-flow-col auto-cols-[112px] gap-3 overflow-x-auto pb-2 lg:auto-cols-fr lg:grid-cols-8">
               {navCategories.map((c) => (
                 <CategoryTile key={c.slug} category={c} />
               ))}

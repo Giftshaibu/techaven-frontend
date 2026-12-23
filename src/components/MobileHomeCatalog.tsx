@@ -1,7 +1,7 @@
 import {
   resolveProduct,
   fetchShopProducts,
-  fetchCategoryProducts,
+  fetchGroupProducts,
   resolveCategory,
 } from "@/lib/resolve-catalog";
 import { parseApiShopId } from "@/lib/catalog-api";
@@ -38,9 +38,7 @@ export function MobileHomeCatalog({
       ...(category
         ? [
             resolveCategory(category).then((c) =>
-              c?.apiCategoryId != null
-                ? fetchCategoryProducts(c.apiCategoryId, 1, 8).then((p) => p.products)
-                : [],
+              c?.apiCategoryIds?.length ? fetchGroupProducts(c.apiCategoryIds, undefined, 8) : [],
             ),
           ]
         : []),

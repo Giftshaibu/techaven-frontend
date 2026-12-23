@@ -7,7 +7,7 @@ export function CategoryTile({ category }: { category: Category }) {
     <Link
       to="/category/$slug"
       params={{ slug: category.slug }}
-      className="group flex flex-col items-center gap-3 rounded-2xl bg-surface p-4 text-center transition-colors hover:bg-brand-100/60"
+      className="group flex min-w-0 flex-col items-center gap-3 rounded-2xl bg-surface p-4 text-center transition-colors hover:bg-stage"
     >
       <span className="grid h-16 w-16 place-items-center rounded-full bg-stage text-ink-800 transition-colors group-hover:bg-surface">
         <Icon name={category.icon} className="h-7 w-7" />
@@ -24,7 +24,7 @@ export function CategoryCard({ category }: { category: Category }) {
       params={{ slug: category.slug }}
       className="group flex flex-col rounded-2xl border border-border bg-surface p-3 md:p-5 transition-colors hover:border-brand-300"
     >
-      <span className="grid h-12 w-12 place-items-center rounded-xl bg-brand-100 text-brand-800">
+      <span className="grid h-12 w-12 place-items-center rounded-xl bg-stage text-ink-800">
         <Icon name={category.icon} className="h-6 w-6" />
       </span>
       <h3 className="mt-3 text-sm md:mt-4 md:text-lg !break-normal font-bold text-ink-800 group-hover:underline">

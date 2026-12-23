@@ -207,19 +207,24 @@ export async function loadHomeFeed() {
 }
 
 /** Fetch every member page before applying shopper sorting, filters and pagination. */
-export async function fetchGroupProducts(ids: number[], brand?: string) {
+export async function fetchGroupProducts(ids: number[], brand?: string, previewLimit?: number) {
   const batches = await Promise.all(
     ids.map(async (id) => {
       const products: CatalogProduct[] = [];
       let page = 1;
       while (true) {
-        const result = await fetchCategoryProducts(id, page, 100, brand);
+        const result = await fetchCategoryProducts(id, page, previewLimit ?? 100, brand);
         products.push(...result.products);
-        if (!paginationHasNext(page, result.pagination)) break;
+        if (
+          (previewLimit && products.length >= previewLimit) ||
+          !paginationHasNext(page, result.pagination)
+        )
+          break;
         page++;
       }
       return products;
     }),
   );
-  return [...new Map(batches.flat().map((product) => [product.apiId, product])).values()];
+  const merged = [...new Map(batches.flat().map((product) => [product.apiId, product])).values()];
+  return previewLimit ? merged.slice(0, previewLimit) : merged;
 }
