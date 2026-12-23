@@ -118,7 +118,7 @@ function OrdersPage() {
           <select
             value={status}
             onChange={(event) => updateFilters({ ...filters, status: event.target.value })}
-            className="min-h-11 w-full min-w-0 rounded-lg border border-border bg-surface px-3 font-normal capitalize"
+            className="min-h-11 w-full min-w-0 rounded-lg border border-border bg-surface px-3 font-normal"
           >
             <option value="all">All statuses</option>
             {orderStatusOptions.map((value) => (
