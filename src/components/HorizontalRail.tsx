@@ -55,15 +55,16 @@ export function HorizontalRail({
 
   return (
     <div className="relative min-w-0">
-      {header || hasOverflow ? (
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+      {header || (hasOverflow && desktopControls) ? (
+        <div className="mb-4 flex items-center justify-between gap-3">
           {header ? <div className="min-w-0 flex-1 [&>*]:mb-0">{header}</div> : null}
-          {hasOverflow ? (
+          {hasOverflow && desktopControls ? (
             <div
-              className={cn("ml-auto flex gap-2", !desktopControls && "md:hidden")}
+              className={"ml-auto hidden shrink-0 gap-2 md:flex"}
               aria-label={`${label} controls`}
             >
               <IconButton
+                className="min-h-11 min-w-11"
                 variant="outline"
                 icon="alt-arrow-left-linear"
                 onClick={() => scroll(-1)}
@@ -71,6 +72,7 @@ export function HorizontalRail({
                 label={`Previous ${label}`}
               />
               <IconButton
+                className="min-h-11 min-w-11"
                 variant="outline"
                 icon="alt-arrow-right-linear"
                 onClick={() => scroll(1)}

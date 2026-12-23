@@ -75,11 +75,18 @@ function CategoriesPage() {
       <div className="shell min-w-0 space-y-10 py-10 md:space-y-14 md:py-14">
         {categories.map((group) => (
           <section key={group.slug} className="min-w-0" aria-label={group.name}>
-            <SectionHeader
-              title={group.name}
-              action={<ViewAllLink to="/category/$slug" params={{ slug: group.slug }} />}
+            <ProductRail
+              products={group.products}
+              label={group.name}
+              scrollOnDesktop
+              compact
+              header={
+                <SectionHeader
+                  title={group.name}
+                  action={<ViewAllLink to="/category/$slug" params={{ slug: group.slug }} />}
+                />
+              }
             />
-            <ProductRail products={group.products} label={group.name} scrollOnDesktop compact />
           </section>
         ))}
       </div>

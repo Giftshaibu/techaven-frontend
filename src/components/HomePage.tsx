@@ -123,12 +123,17 @@ export function HomePage({
 
       {recommended.length > 0 ? (
         <section className="shell pb-12 md:pb-16">
-          <SectionHeader
-            title="Recommended for you"
-            description="Fresh listings from the marketplace."
-            action={<ViewAllLink to="/products" label="View all products" />}
+          <ProductRail
+            products={recommended}
+            label="Recommended products"
+            header={
+              <SectionHeader
+                title="Recommended for you"
+                description="Fresh listings from the marketplace."
+                action={<ViewAllLink to="/products" label="View all products" />}
+              />
+            }
           />
-          <ProductRail products={recommended} label="Recommended products" />
         </section>
       ) : null}
 
