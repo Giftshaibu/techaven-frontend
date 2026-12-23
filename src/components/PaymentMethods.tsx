@@ -9,8 +9,6 @@ import {
 } from "@/integrations/techaven/customer";
 import { useAuth } from "@/lib/auth";
 
-export const setupButton =
-  "min-h-11 rounded-lg bg-brand-500 px-5 py-3 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-50";
 const inputClass = "mt-2 h-12 w-full rounded-lg border border-border bg-surface px-3 text-base";
 
 export function PaymentMethodForm({ onSaved }: { onSaved: () => void }) {
@@ -56,13 +54,14 @@ export function PaymentMethodForm({ onSaved }: { onSaved: () => void }) {
       {methods.isError ? (
         <p role="alert" className="text-sm">
           Payment providers couldn’t load.{" "}
-          <button
+          <Button
+            variant="link"
             type="button"
             onClick={() => void methods.refetch()}
-            className="min-h-11 underline"
+            className="underline"
           >
             Try again
-          </button>
+          </Button>
         </p>
       ) : null}
       <label className="text-sm font-semibold">
@@ -129,12 +128,12 @@ export function PaymentMethodForm({ onSaved }: { onSaved: () => void }) {
           {save.error.message}
         </p>
       ) : null}
-      <button
-        className={setupButton}
+      <Button
+        className="w-full min-w-0 whitespace-normal"
         disabled={save.isPending || !selectedProvider || !phone.trim()}
       >
         {save.isPending ? "Saving…" : "Save payment method"}
-      </button>
+      </Button>
     </form>
   );
 }
@@ -155,22 +154,27 @@ export function AccountPaymentMethods({ disabled = false }: { disabled?: boolean
     <section id="payment-methods" className="rounded-3xl bg-surface p-5 md:p-8 lg:col-span-2">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-bold">Payment methods</h2>
-        <button
-          className="min-h-11 text-sm font-semibold text-brand-500 disabled:opacity-50"
+        <Button
+          variant="ghost"
+          className="min-w-0 whitespace-normal text-sm font-semibold text-brand-500"
           disabled={disabled}
           onClick={() => window.dispatchEvent(new Event("techaven:payment-setup"))}
         >
           Add mobile money
-        </button>
+        </Button>
       </div>
       {methods.isPending ? (
         <TechavenLoader size="sm" label="Loading payment methods" minHeight="8rem" />
       ) : methods.isError ? (
         <p role="alert" className="text-sm">
           Unable to load methods.{" "}
-          <button className="min-h-11 underline" onClick={() => void methods.refetch()}>
+          <Button
+            variant="link"
+            className="min-w-0 whitespace-normal underline"
+            onClick={() => void methods.refetch()}
+          >
             Retry
-          </button>
+          </Button>
         </p>
       ) : methods.data.payment_methods.length ? (
         <ul className="mt-3 divide-y divide-border">
@@ -188,7 +192,7 @@ export function AccountPaymentMethods({ disabled = false }: { disabled?: boolean
                 variant="ghost"
                 aria-label={`Remove payment method ${method.phone_number}`}
                 disabled={remove.isPending}
-                className="min-h-11 rounded-lg px-3 text-sm text-destructive hover:bg-danger-soft"
+                className="min-w-0 whitespace-normal px-3 text-sm text-destructive hover:bg-danger-soft"
                 onClick={() => {
                   if (window.confirm("Remove this payment method?")) remove.mutate(method.id);
                 }}

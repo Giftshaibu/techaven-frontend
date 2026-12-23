@@ -1,9 +1,11 @@
+import { IconButton } from "@/components/ui/icon-button";
+import { Button } from "@/components/ui/button";
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Dialog, DialogContent, DialogTitle, DialogDescription } from "./ui/dialog";
+import { Dialog, DialogClose, DialogContent, DialogTitle, DialogDescription } from "./ui/dialog";
 import { GoogleSignIn } from "./GoogleSignIn";
-import { PaymentMethodForm, setupButton } from "./PaymentMethods";
+import { PaymentMethodForm } from "./PaymentMethods";
 import { getCustomerSetup, skipPaymentSetup, linkGoogle } from "@/integrations/techaven/customer";
 import { useAuth } from "@/lib/auth";
 import {
@@ -156,7 +158,12 @@ export function CustomerExperience() {
   return (
     <>
       <Dialog open={guestOpen && !user} onOpenChange={setGuestOpen}>
-        <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] overflow-y-auto rounded-2xl bg-surface p-6 sm:p-8 [&>button:last-child]:flex [&>button:last-child]:h-11 [&>button:last-child]:w-11 [&>button:last-child]:items-center [&>button:last-child]:justify-center">
+        <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] overflow-y-auto rounded-2xl bg-surface p-6 sm:p-8 [&>button:last-child]:hidden">
+          <div className="absolute right-3 top-3">
+            <DialogClose asChild>
+              <IconButton label="Close" icon="close-square-linear" />
+            </DialogClose>
+          </div>
           <img src="/techaven-logo-transparent.png" alt="Techaven" className="mb-2 h-7 w-auto" />
           <DialogTitle className="pr-8 text-2xl font-bold">Make yourself at home</DialogTitle>
           <DialogDescription>
@@ -186,9 +193,9 @@ export function CustomerExperience() {
                   {linking.error.message}
                 </p>
               ) : null}
-              <button disabled={linking.isPending} className={setupButton}>
+              <Button disabled={linking.isPending} className="w-full min-w-0 whitespace-normal">
                 {linking.isPending ? "Linking…" : "Link Google and sign in"}
-              </button>
+              </Button>
             </form>
           ) : (
             <GoogleSignIn
@@ -200,8 +207,8 @@ export function CustomerExperience() {
               onLink={setLinkChallenge}
             />
           )}
-          <button
-            className={setupButton}
+          <Button
+            className="w-full min-w-0 whitespace-normal"
             onClick={() => {
               setGuestOpen(false);
               void navigate({
@@ -211,13 +218,14 @@ export function CustomerExperience() {
             }}
           >
             Sign in with email
-          </button>
-          <button
-            className="min-h-11 text-sm font-semibold text-ink-800 underline"
+          </Button>
+          <Button
+            variant="link"
+            className="min-w-0 whitespace-normal text-sm font-semibold text-ink-800 underline"
             onClick={() => setGuestOpen(false)}
           >
             Continue browsing
-          </button>
+          </Button>
         </DialogContent>
       </Dialog>
       <Dialog
@@ -229,21 +237,26 @@ export function CustomerExperience() {
           }
         }}
       >
-        <DialogContent className="w-[calc(100%-2rem)] rounded-2xl bg-surface p-6 sm:p-8 [&>button:last-child]:flex [&>button:last-child]:h-11 [&>button:last-child]:w-11 [&>button:last-child]:items-center [&>button:last-child]:justify-center">
+        <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] overflow-y-auto rounded-2xl bg-surface p-6 sm:p-8 [&>button:last-child]:hidden">
+          <div className="absolute right-3 top-3">
+            <DialogClose asChild>
+              <IconButton label="Close" icon="close-square-linear" />
+            </DialogClose>
+          </div>
           <DialogTitle className="pr-8 text-2xl font-bold">Where should we deliver?</DialogTitle>
           <DialogDescription>
             Welcome to Techaven. Add your delivery address to finish setting up your account. You
             can type it or choose your location on the map.
           </DialogDescription>
-          <button
-            className={setupButton}
+          <Button
+            className="w-full min-w-0 whitespace-normal"
             onClick={() => {
               setAddressOpened(true);
               void navigate({ to: "/account" });
             }}
           >
             Add my address
-          </button>
+          </Button>
           <p className="text-xs text-muted-foreground">
             Next: choose whether to save a mobile-money number.
           </p>
@@ -255,7 +268,12 @@ export function CustomerExperience() {
           if (!open && !skip.isPending) closePayment();
         }}
       >
-        <DialogContent className="no-scrollbar max-h-[90dvh] w-[calc(100%-2rem)] overflow-y-auto rounded-2xl bg-surface p-6 sm:p-8 [&>button:last-child]:flex [&>button:last-child]:h-11 [&>button:last-child]:w-11 [&>button:last-child]:items-center [&>button:last-child]:justify-center">
+        <DialogContent className="no-scrollbar max-h-[90dvh] w-[calc(100%-2rem)] overflow-y-auto rounded-2xl bg-surface p-6 sm:p-8 [&>button:last-child]:hidden">
+          <div className="absolute right-3 top-3">
+            <DialogClose asChild>
+              <IconButton label="Close" icon="close-square-linear" />
+            </DialogClose>
+          </div>
           <DialogTitle className="pr-8 text-2xl font-bold">Add mobile money?</DialogTitle>
           <DialogDescription>
             Save a number for future payments. This step is optional.
@@ -266,24 +284,29 @@ export function CustomerExperience() {
               {skip.error.message}
             </p>
           ) : null}
-          <button
-            className="min-h-11 text-sm font-semibold underline"
+          <Button
+            variant="link"
+            className="min-w-0 whitespace-normal text-sm font-semibold underline"
             disabled={skip.isPending}
             onClick={closePayment}
           >
             {skip.isPending ? "Saving…" : "Not now"}
-          </button>
+          </Button>
         </DialogContent>
       </Dialog>
       {user && setup.isError ? (
         <div
           role="alert"
-          className="fixed bottom-4 left-4 z-40 max-w-sm rounded-xl border border-border bg-surface p-4 text-sm shadow-lg"
+          className="fixed bottom-4 left-4 right-4 z-40 max-w-sm rounded-xl border border-border bg-surface p-4 text-sm"
         >
           Account setup couldn’t load.{" "}
-          <button className="min-h-11 underline" onClick={() => void setup.refetch()}>
+          <Button
+            variant="link"
+            className="min-w-0 whitespace-normal underline"
+            onClick={() => void setup.refetch()}
+          >
             Retry
-          </button>
+          </Button>
         </div>
       ) : null}
     </>
