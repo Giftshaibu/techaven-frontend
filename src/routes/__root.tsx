@@ -103,7 +103,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   // Storefront switches the server render needs, so hidden sections never flash on first paint.
   loader: async ({ context }) => {
     const settings = await context.queryClient
-      .ensureQueryData({ queryKey: techavenKeys.platformSettings(), queryFn: getPlatformSettings, staleTime: 60_000 })
+      .ensureQueryData({
+        queryKey: techavenKeys.platformSettings(),
+        queryFn: getPlatformSettings,
+        staleTime: 60_000,
+      })
       .catch(() => null);
     return { shopsTabHidden: Boolean(settings?.shops_tab_hidden) };
   },
@@ -133,6 +137,10 @@ function RootComponent() {
   const isPortal = useRouterState({
     select: (state) => state.location.pathname.startsWith("/portal"),
   });
+  const isAuth = useRouterState({
+    select: (state) =>
+      state.location.pathname === "/auth" || state.location.pathname.startsWith("/auth/"),
+  });
   if (isPortal) {
     return (
       <QueryClientProvider client={queryClient}>
@@ -152,7 +160,7 @@ function RootComponent() {
               {/* Required: nested routes render here. */}
               <Outlet />
             </main>
-            <Footer />
+            {!isAuth && <Footer />}
           </div>
           <CustomerExperience />
           <CompareBar />
