@@ -124,7 +124,7 @@ export function mapApiCategoryToCatalog(c: ApiCategory): Category {
     blurb: c.description ?? `Shop ${c.name} on Techaven.`,
     subcategories: [],
     brands: (c.brands ?? []).map((brand) => brandDisplayName(brand.name)),
-    brandTiles: (c.brands ?? []).map((brand) => ({ ...brand, name: brandDisplayName(brand.name) })),
+    brandTiles: c.brands?.map((brand) => ({ ...brand, name: brandDisplayName(brand.name) })),
   };
 }
 
@@ -153,7 +153,7 @@ export function mapApiProductToCatalog(
     rating: Number(api.rating) || 0,
     reviews: Number(api.total_reviews) || 0,
     shopsCount: 1,
-    warranty: "Shop warranty",
+    warranty: "",
     delivery: "Delivery at checkout",
     inStock: (api.stock ?? 1) > 0,
     specs: [],
@@ -195,10 +195,7 @@ export function selectMarketplaceOffer(
     shop: offer.shop ? shopSlugFromApiId(offer.shop.id) : "unknown",
     shopName: offer.shop?.name,
     condition: conditionLabel[offer.condition],
-    warranty:
-      offer.warranty_months != null
-        ? `${offer.warranty_months}-month warranty`
-        : "Warranty not specified",
+    warranty: offer.warranty_months != null ? `${offer.warranty_months}-month warranty` : "",
     inStock: offer.quantity > 0,
     images,
     imageUrl: images[0],
@@ -231,7 +228,7 @@ export function mapMarketplaceDeviceToCatalog(device: MarketplaceDevice): Catalo
     rating: 0,
     reviews: 0,
     shopsCount: new Set(offers.map((item) => item.shop?.id).filter(Boolean)).size,
-    warranty: offer?.warranty_months ? `${offer.warranty_months}-month warranty` : "Shop warranty",
+    warranty: offer?.warranty_months ? `${offer.warranty_months}-month warranty` : "",
     delivery: "Delivery at checkout",
     inStock: offers.some((item) => item.quantity > 0),
     specs: specGroups.flatMap((group) => group.rows),

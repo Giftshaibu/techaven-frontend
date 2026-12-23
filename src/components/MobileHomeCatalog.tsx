@@ -10,7 +10,13 @@ import { Link } from "@tanstack/react-router";
 import { ProductCard } from "@/components/ProductCard";
 import type { CatalogProduct } from "@/lib/catalog-api";
 import { readVisits, rankProducts } from "@/lib/browsing-history";
-export function MobileHomeCatalog({ products, historyCleared }: { products: CatalogProduct[]; historyCleared: number }) {
+export function MobileHomeCatalog({
+  products,
+  historyCleared,
+}: {
+  products: CatalogProduct[];
+  historyCleared: number;
+}) {
   const [visits, setVisits] = useState<ReturnType<typeof readVisits>>([]);
   const [extra, setExtra] = useState<CatalogProduct[]>([]);
   useEffect(() => {
@@ -39,13 +45,13 @@ export function MobileHomeCatalog({ products, historyCleared }: { products: Cata
           ]
         : []),
     ]).then((results) => {
-      if (active)
-        setExtra(results.flatMap((r) => (r.status === "fulfilled" ? r.value : [])));
+      if (active) setExtra(results.flatMap((r) => (r.status === "fulfilled" ? r.value : [])));
     });
     return () => {
       active = false;
     };
   }, [historyCleared]);
+  if (!products.length && !extra.length) return null;
   return (
     <section className="shell py-5 md:hidden" aria-labelledby="mobile-shopping-title">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
@@ -58,7 +64,7 @@ export function MobileHomeCatalog({ products, historyCleared }: { products: Cata
       </div>
       <div className="grid grid-cols-2 gap-x-3 gap-y-6">
         {rankProducts([...products, ...extra], visits).map((p) => (
-          <ProductCard key={p.slug} product={p} compact />
+          <ProductCard key={`${p.slug}:${p.listingId ?? "catalogue"}`} product={p} />
         ))}
       </div>
       {!products.length && (

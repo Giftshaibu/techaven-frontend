@@ -123,11 +123,8 @@ export function ProductCard({
         </div>
 
         <div className="mt-2 flex flex-wrap items-baseline gap-2">
-          <span className="text-xl font-extrabold tracking-tight text-ink-800">
+          <span className="whitespace-nowrap text-xl font-extrabold tracking-tight text-ink-800">
             {formatMwk(product.price)}
-            {(product as CatalogProduct).taxExclusive ? (
-              <span className="ml-2 text-xs font-medium">excl. VAT</span>
-            ) : null}
           </span>
           {product.oldPrice ? (
             <span className="text-xs text-muted-foreground line-through">
@@ -135,6 +132,10 @@ export function ProductCard({
             </span>
           ) : null}
         </div>
+
+        {catalogProduct.taxExclusive ? (
+          <p className="mt-1.5 text-xs text-muted-foreground">excl. VAT</p>
+        ) : null}
 
         {discount > 0 ? (
           <span className="mt-1.5 inline-block rounded-[6px] bg-ink-900 px-2 py-1 text-[11px] font-bold tracking-wide text-white">

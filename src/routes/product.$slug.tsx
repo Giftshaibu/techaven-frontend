@@ -125,7 +125,7 @@ function ProductPage() {
   return <ProductDetails key={data.product.slug} data={data} />;
 }
 
-function ProductDetails({ data }: { data: ProductPageData }) {
+export function ProductDetails({ data }: { data: ProductPageData }) {
   const { product, shops, related, promotions } = data;
   const categorySlug = product.category;
   const { add, count } = useCart();
