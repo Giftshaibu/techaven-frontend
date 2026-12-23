@@ -14,9 +14,11 @@ import { formatMwk } from "@/data/catalog";
 export function ManualPayment({
   orderId,
   footer,
+  hideOrderReference = false,
 }: {
   orderId: number | string;
   footer?: ReactNode;
+  hideOrderReference?: boolean;
 }) {
   const config = useQuery({ queryKey: ["commerce-config"], queryFn: getCommerceConfig });
   const context = useQuery({
@@ -130,7 +132,7 @@ export function ManualPayment({
       ) : data?.summary ? (
         <p className="mt-3 text-sm font-semibold">{data.summary}</p>
       ) : null}
-      {data && (
+      {data && (!hideOrderReference || data.orders.length > 1) && (
         <ul className="mt-3 space-y-2 text-sm">
           {data.orders.map((o) => (
             <li key={o.id} className="flex flex-wrap justify-between gap-2">

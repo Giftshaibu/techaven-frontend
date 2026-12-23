@@ -56,6 +56,30 @@ const context = {
   submissions: [],
 };
 describe("mobile commerce task states", () => {
+  it.each([false, true])(
+    "only hides the single-order reference when the detail header owns it (hide=%s)",
+    async (hideOrderReference) => {
+      mock.config.mockResolvedValue({ manual_payment: { enabled: false } });
+      mock.context.mockResolvedValue({
+        ...context,
+        orders: [context.orders[0]],
+        payable_order_ids: [1],
+        amount: "10.00",
+      });
+      const host = await mount(
+        <ManualPayment orderId={1} hideOrderReference={hideOrderReference} />,
+      );
+      expect(host.textContent?.includes("ORDER-ONE")).toBe(!hideOrderReference);
+      expect(host.textContent).toContain("MWK 10");
+    },
+  );
+  it("retains references for a multi-shop payment context even on an order detail", async () => {
+    mock.config.mockResolvedValue({ manual_payment: { enabled: false } });
+    mock.context.mockResolvedValue(context);
+    const host = await mount(<ManualPayment orderId={1} hideOrderReference />);
+    expect(host.textContent).toContain("ORDER-ONE");
+    expect(host.textContent).toContain("ORDER-TWO");
+  });
   it("preserves every checkout order and hides transfer form while configuration is incomplete", async () => {
     mock.config.mockResolvedValue({ manual_payment: { enabled: false } });
     mock.context.mockResolvedValue(context);

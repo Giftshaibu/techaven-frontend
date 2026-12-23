@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
 import { TechavenLoader } from "@/components/TechavenLoader";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -28,11 +29,20 @@ function SavedPage() {
     enabled: Boolean(user),
     queryFn: async () => {
       const data = await getWishlist();
-      const products = await Promise.all((data.items ?? []).map((item) =>
-        item.device_slug ? resolveProduct(item.device_slug) :
-          item.product ? mapApiProductToCatalog(item.product) : null,
-      ));
-      return [...new Map(products.flatMap((product) => product ? [[product.slug, product] as const] : [])).values()];
+      const products = await Promise.all(
+        (data.items ?? []).map((item) =>
+          item.device_slug
+            ? resolveProduct(item.device_slug)
+            : item.product
+              ? mapApiProductToCatalog(item.product)
+              : null,
+        ),
+      );
+      return [
+        ...new Map(
+          products.flatMap((product) => (product ? [[product.slug, product] as const] : [])),
+        ).values(),
+      ];
     },
   });
 
@@ -47,12 +57,9 @@ function SavedPage() {
         <p className="mt-2 text-sm text-muted-foreground">
           Tap the heart on any product to keep it here for later.
         </p>
-        <Link
-          to="/categories"
-          className="mt-6 inline-flex rounded-lg bg-brand-500 px-5 py-3 text-sm font-semibold text-white hover:bg-brand-700"
-        >
-          Browse categories
-        </Link>
+        <Button asChild className="min-w-0 whitespace-normal mt-6">
+          <Link to="/categories">Browse categories</Link>
+        </Button>
       </div>
     );
   }

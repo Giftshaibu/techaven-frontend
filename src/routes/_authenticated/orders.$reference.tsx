@@ -180,7 +180,11 @@ function OrderPage() {
     return (
       <section className="shell py-8">
         {header}
-        <ManualPayment orderId={String(data.id).replace("ord_", "")} footer={actions} />
+        <ManualPayment
+          orderId={String(data.id).replace("ord_", "")}
+          footer={actions}
+          hideOrderReference
+        />
       </section>
     );
   }
@@ -193,7 +197,11 @@ function OrderPage() {
     return (
       <section className="shell py-8">
         {header}
-        <AirtelPayment orderId={String(data.id).replace("ord_", "")} footer={actions} />
+        <AirtelPayment
+          orderId={String(data.id).replace("ord_", "")}
+          footer={actions}
+          hideOrderReference
+        />
       </section>
     );
   }

@@ -33,7 +33,7 @@ function AccountLayout() {
   }
 
   return (
-    <section className="shell py-10 md:py-14">
+    <section className="shell grid min-w-0 py-10 md:py-14">
       <h1 className="text-3xl font-extrabold tracking-tight text-ink-800 md:text-4xl">Account</h1>
       <p className="mt-2 break-words text-sm text-muted-foreground [overflow-wrap:anywhere]">
         {[user?.name, user?.email].filter(Boolean).join(" \u00b7 ")}
@@ -41,7 +41,7 @@ function AccountLayout() {
 
       <nav
         aria-label="Account navigation"
-        className="mt-6 grid grid-cols-3 gap-1 border-b border-border"
+        className="mt-6 grid min-w-0 grid-cols-3 gap-1 border-b border-border md:pr-32"
       >
         {tabs.map((tab) => (
           <Link
@@ -50,7 +50,7 @@ function AccountLayout() {
             activeOptions={{ exact: tab.to === "/account" }}
             activeProps={{ className: "border-brand-500 text-ink-800", "aria-current": "page" }}
             inactiveProps={{ className: "border-transparent text-muted-foreground" }}
-            className="-mb-px inline-flex items-center gap-2 border-b-2 px-3 py-3 text-sm font-semibold hover:text-ink-800"
+            className="-mb-px inline-flex min-h-11 min-w-0 items-center justify-center gap-2 border-b-2 px-2 py-3 text-sm font-semibold hover:text-ink-800 md:justify-start md:px-3"
           >
             <Icon name={tab.icon} className="h-[18px] w-[18px]" />
             {tab.label}
@@ -58,7 +58,7 @@ function AccountLayout() {
         ))}
       </nav>
 
-      <div className="mt-4 border-b border-border pb-4">
+      <div className="order-last mt-6 justify-self-end md:order-none md:-mt-12 md:mb-1 md:self-center">
         <Button
           variant="ghost"
           type="button"

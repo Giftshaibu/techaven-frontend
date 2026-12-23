@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { TechavenLoader } from "@/components/TechavenLoader";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
@@ -24,9 +25,11 @@ const TIMEOUT_MS = 3 * 60 * 1000;
 export function AirtelPayment({
   orderId,
   footer,
+  hideOrderReference = false,
 }: {
   orderId: number | string;
   footer?: ReactNode;
+  hideOrderReference?: boolean;
 }) {
   const client = useQueryClient();
   const [phone, setPhone] = useState<string | null>(null);
@@ -110,7 +113,10 @@ export function AirtelPayment({
   }
 
   const proofPending = data?.submissions[0]?.status === "pending_review";
-  if (useBank || proofPending) return <ManualPayment orderId={orderId} footer={footer} />;
+  if (useBank || proofPending)
+    return (
+      <ManualPayment orderId={orderId} footer={footer} hideOrderReference={hideOrderReference} />
+    );
 
   return (
     <section
@@ -121,20 +127,29 @@ export function AirtelPayment({
       <h2 id="airtel-payment-heading" className="text-lg font-bold">
         Pay with Airtel Money
       </h2>
-      {context.isLoading && <TechavenLoader size="sm" label="Preparing your Airtel Money payment" minHeight="10rem" />}
+      {context.isLoading && (
+        <TechavenLoader size="sm" label="Preparing your Airtel Money payment" minHeight="10rem" />
+      )}
       {context.isError && (
         <p role="alert" className="mt-3 text-sm">
           Payment details could not load.{" "}
-          <button type="button" onClick={() => context.refetch()} className="min-h-11 underline">
+          <Button
+            variant="link"
+            type="button"
+            onClick={() => context.refetch()}
+            className="underline"
+          >
             Try again
-          </button>
+          </Button>
         </p>
       )}
       {data && (
         <ul className="mt-3 divide-y divide-border text-sm">
           {data.orders.map((order) => (
             <li key={order.id} className="flex flex-wrap justify-between gap-2 py-2">
-              <span className="font-semibold">{order.reference}</span>
+              {!hideOrderReference || data.orders.length > 1 ? (
+                <span className="font-semibold">{order.reference}</span>
+              ) : null}
               <span>
                 {formatMwk(Number(order.total))} ·{" "}
                 {order.payment_status === "paid"
@@ -194,12 +209,9 @@ export function AirtelPayment({
           <p className="text-sm text-muted-foreground">
             We’ll send a prompt to this phone. Enter your PIN there to approve.
           </p>
-          <button
-            disabled={sending}
-            className="min-h-11 rounded-lg bg-brand-500 px-4 py-3 font-semibold text-white disabled:opacity-50"
-          >
+          <Button disabled={sending} className="min-w-0 whitespace-normal px-4 py-3 font-semibold">
             {sending ? "Sending prompt…" : `Pay ${formatMwk(Number(current.total))}`}
-          </button>
+          </Button>
         </form>
       )}
       {error && !confirmed && !allPaid && (
@@ -208,13 +220,14 @@ export function AirtelPayment({
         </p>
       )}
       {current && !waiting && !confirmed && config.data?.manual_payment.enabled && (
-        <button
+        <Button
+          variant="link"
           type="button"
           onClick={() => setUseBank(true)}
-          className="mt-3 min-h-11 text-sm font-semibold text-brand-700 underline"
+          className="mt-3 text-sm font-semibold text-brand-700 underline"
         >
           Pay by bank transfer instead
-        </button>
+        </Button>
       )}
       {footer}
     </section>
