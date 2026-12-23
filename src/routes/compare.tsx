@@ -1,7 +1,10 @@
+import { IconButton } from "@/components/ui/icon-button";
+import { Button } from "@/components/ui/button";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Icon } from "@/components/Icon";
+import { ProductCard } from "@/components/ProductCard";
 import { ImageStage } from "@/components/ImageStage";
 import { MegaHeader } from "@/components/MegaHeader";
 import { formatMwk, getShop } from "@/data/catalog";
@@ -89,28 +92,31 @@ function ComparePage() {
               </h2>
             </div>
 
-            <div className="flex items-center gap-2">
-              <button
+            <div className="grid grid-cols-2 items-stretch gap-2 md:flex">
+              <Button
+                variant="ghost"
                 type="button"
+                aria-pressed={differencesOnly}
                 onClick={() => setDifferencesOnly((value) => !value)}
                 className={cn(
-                  "rounded-full border px-3 py-2 text-xs font-semibold transition-colors md:text-sm",
+                  "w-full border px-3 py-2 text-xs font-semibold md:text-sm",
                   differencesOnly
                     ? "border-brand-500 bg-brand-100 text-brand-700"
                     : "border-neutral-200 bg-stage text-ink-800 hover:border-neutral-400",
                 )}
               >
                 Differences only
-              </button>
+              </Button>
 
               {selected.length > 0 ? (
-                <button
+                <Button
+                  variant="ghost"
                   type="button"
                   onClick={clear}
-                  className="rounded-full border border-neutral-200 bg-surface px-3 py-2 text-xs font-semibold text-ink-800 transition-colors hover:border-neutral-400 md:text-sm"
+                  className="min-w-0 whitespace-normal border border-neutral-200 bg-surface px-3 py-2 text-xs font-semibold text-ink-800 hover:border-neutral-400 md:text-sm"
                 >
                   Clear
-                </button>
+                </Button>
               ) : null}
             </div>
           </div>
@@ -132,47 +138,23 @@ function ComparePage() {
             </div>
 
             {searchResults.length ? (
-              <div className="mt-2 overflow-hidden rounded-xl border border-neutral-200 bg-surface">
+              <div className="mt-4 grid min-w-0 grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">
                 {searchResults.map((product) => {
                   const alreadySelected = selected.includes(product.slug);
                   const atLimit = selected.length >= MAX_COMPARE_ITEMS && !alreadySelected;
-
                   return (
-                    <div
+                    <ProductCard
                       key={product.slug}
-                      className="flex items-center gap-3 border-b border-neutral-200 px-3 py-3 last:border-b-0"
-                    >
-                      <ImageStage
-                        category={product.category} src={"imageUrl" in product ? product.imageUrl as string : undefined}
-                        className="h-12 w-12 shrink-0 rounded-lg"
-                      />
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-semibold text-ink-800">
-                          {product.name}
-                        </p>
-                        <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                          {product.shopName ?? getShop(product.shop)?.name} · {formatMwk(product.price)}
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        disabled={atLimit}
-                        onClick={() => {
+                      product={product}
+                      compact
+                      compareAction={{
+                        disabled: atLimit,
+                        onClick: () => {
                           toggle(product.slug, product.listingId);
                           if (!alreadySelected) setQuery("");
-                        }}
-                        className={cn(
-                          "shrink-0 rounded-lg px-3 py-2 text-xs font-semibold transition-colors",
-                          alreadySelected
-                            ? "bg-brand-100 text-brand-700"
-                            : atLimit
-                              ? "cursor-not-allowed bg-neutral-200 text-muted-foreground"
-                              : "bg-brand-500 text-white hover:bg-brand-700",
-                        )}
-                      >
-                        {alreadySelected ? "Added" : "+ Compare"}
-                      </button>
-                    </div>
+                        },
+                      }}
+                    />
                   );
                 })}
               </div>
@@ -199,7 +181,8 @@ function ComparePage() {
                     className="flex items-center gap-3 rounded-xl border border-neutral-200 bg-neutral-050 p-2.5"
                   >
                     <ImageStage
-                      category={product.category} src={"imageUrl" in product ? product.imageUrl as string : undefined}
+                      category={product.category}
+                      src={"imageUrl" in product ? (product.imageUrl as string) : undefined}
                       className="h-14 w-14 shrink-0 rounded-lg"
                     />
                     <div className="min-w-0 flex-1">
@@ -208,14 +191,11 @@ function ComparePage() {
                         {formatMwk(product.price)}
                       </p>
                     </div>
-                    <button
-                      type="button"
+                    <IconButton
                       onClick={() => remove(product.slug)}
-                      aria-label={`Remove ${product.name} from selected devices`}
-                      className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-surface hover:text-ink-800"
-                    >
-                      <Icon name="close-circle-linear" className="h-4 w-4" />
-                    </button>
+                      label={`Remove ${product.name} from selected devices`}
+                      icon="close-circle-linear"
+                    />
                   </div>
                 ))}
               </div>
@@ -241,12 +221,17 @@ function ComparePage() {
             </p>
           </div>
         ) : (
-          <div className="mt-8 overflow-hidden rounded-[28px] border border-neutral-200 bg-surface">
-            <div className="overflow-x-auto">
-              <table className="w-full md:min-w-[760px] max-md:block max-md:[&>thead]:block max-md:[&>tbody]:block max-md:[&_tr]:grid max-md:[&_tr]:grid-cols-2 max-md:[&_tbody_th]:col-span-2 max-md:[&_th]:static max-md:[&_td]:min-w-0 max-md:[&_td]:break-words border-collapse text-left text-sm">
+          <div className="mt-8 min-w-0 overflow-hidden rounded-[28px] border border-neutral-200 bg-surface">
+            <div
+              className="max-w-full overflow-x-auto overscroll-x-contain focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              role="region"
+              aria-label="Device comparison"
+              tabIndex={0}
+            >
+              <table className="w-full min-w-[760px] border-collapse text-left text-sm [overflow-wrap:anywhere]">
                 <thead>
                   <tr>
-                    <th className="hidden md:table-cell sticky left-0 z-20 w-40 border-b border-neutral-200 bg-neutral-050 px-4 py-4 text-[13px] font-semibold tracking-normal text-ink-800">
+                    <th className="sticky left-0 z-20 w-40 border-b border-neutral-200 bg-neutral-050 px-4 py-4 text-[13px] font-semibold tracking-normal text-ink-800">
                       Device
                     </th>
                     {chosen.map((p) => (
@@ -254,7 +239,8 @@ function ComparePage() {
                         <div className="flex flex-col items-start justify-between gap-2 sm:flex-row sm:gap-3">
                           <div className="min-w-0 flex-1">
                             <ImageStage
-                              category={p.category} src={"imageUrl" in p ? p.imageUrl as string : undefined}
+                              category={p.category}
+                              src={"imageUrl" in p ? (p.imageUrl as string) : undefined}
                               className="w-16 rounded-xl md:w-28"
                             />
                             <Link
@@ -265,17 +251,17 @@ function ComparePage() {
                               {p.name}
                             </Link>
                             <p className="mt-1 text-xs text-muted-foreground">
-                              {("shopName" in p && typeof p.shopName === "string" ? p.shopName : undefined) ?? getShop(p.shop)?.name}
+                              {("shopName" in p && typeof p.shopName === "string"
+                                ? p.shopName
+                                : undefined) ?? getShop(p.shop)?.name}
                             </p>
                           </div>
 
-                          <button
-                            type="button"
+                          <IconButton
                             onClick={() => remove(p.slug)}
-                            className="text-[11px] font-medium text-muted-foreground transition-colors hover:text-ink-800"
-                          >
-                            Remove
-                          </button>
+                            label={`Remove ${p.name} from comparison`}
+                            icon="close-circle-linear"
+                          />
                         </div>
                       </th>
                     ))}
@@ -318,7 +304,9 @@ function ComparePage() {
                     </th>
                     {chosen.map((p) => (
                       <td key={p.slug} className="px-4 py-4 align-top text-ink-800">
-                        {("shopName" in p && typeof p.shopName === "string" ? p.shopName : undefined) ?? getShop(p.shop)?.name}
+                        {("shopName" in p && typeof p.shopName === "string"
+                          ? p.shopName
+                          : undefined) ?? getShop(p.shop)?.name}
                       </td>
                     ))}
                   </tr>

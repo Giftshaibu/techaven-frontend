@@ -1,5 +1,6 @@
 import { ctaHref, type Promotion } from "@/lib/cms/promotions";
 import { ImageStage } from "./ImageStage";
+import { Icon } from "./Icon";
 
 export function MobileShoppingBanner({ promotions }: { promotions: Promotion[] }) {
   const promotion = promotions.find(
@@ -21,8 +22,8 @@ export function MobileShoppingBanner({ promotions }: { promotions: Promotion[] }
           <p className="mt-1 line-clamp-2 text-lg font-bold leading-tight">
             {promotion?.headline || "Your next device starts here"}
           </p>
-          <span className="mt-2 inline-block text-xs font-semibold text-brand-800">
-            Shop products →
+          <span className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-brand-800">
+            Shop products <Icon name="alt-arrow-right-linear" size={16} />
           </span>
         </div>
         {image ? (

@@ -1,3 +1,5 @@
+import { IconButton } from "@/components/ui/icon-button";
+import { Button } from "@/components/ui/button";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -58,12 +60,9 @@ function SearchField({
         aria-label="Search Techaven"
         className="h-11 w-full rounded-full bg-stage pl-11 pr-24 text-[15px] text-ink-800 outline-none ring-brand-500 placeholder:text-muted-foreground focus:bg-surface focus:ring-2"
       />
-      <button
-        type="submit"
-        className="absolute right-1.5 top-1.5 h-8 rounded-full bg-brand-500 px-4 text-[13px] font-semibold text-white transition-colors hover:bg-brand-700"
-      >
+      <Button type="submit" className="absolute right-0 top-0 rounded-full px-4 text-[13px]">
         Search
-      </button>
+      </Button>
     </form>
   );
 }
@@ -161,7 +160,7 @@ function MegaMenu({
       onPointerEnter={onEnter}
       onPointerLeave={onLeave}
       className={cn(
-        "absolute left-0 right-0 top-full z-40 border-b border-border bg-surface shadow-[0_12px_24px_-18px_rgba(5,5,38,0.35)]",
+        "absolute left-0 right-0 top-full z-40 border-b border-border bg-surface shadow-lg",
         open ? "block" : "hidden",
       )}
     >
@@ -450,10 +449,7 @@ export function Header() {
   const closeMobileNav = () => setMobileNav(false);
 
   return (
-    <header
-      ref={headerRef}
-      className="sticky top-0 z-50 bg-surface shadow-[0_1px_0_rgba(5,5,38,0.04)]"
-    >
+    <header ref={headerRef} className="sticky top-0 z-50 border-b border-border bg-surface">
       {announcement && !scrolled && announcementPromotion ? (
         <div className="bg-ink-900 text-white">
           <div className="shell flex items-center justify-center gap-3 py-2 text-[13px]">
@@ -469,18 +465,15 @@ export function Header() {
                 </>
               ) : null}
             </p>
-            <button
-              type="button"
+            <IconButton
               onClick={() => {
                 setAnnouncement(false);
                 if (announcementPromotion)
                   sessionStorage.setItem(`dismissed-promotion:${announcementPromotion.id}`, "1");
               }}
-              aria-label="Dismiss announcement"
-              className="ml-2 shrink-0 opacity-70 hover:opacity-100"
-            >
-              <Icon name="close-circle-linear" className="h-4 w-4" />
-            </button>
+              label="Dismiss announcement"
+              icon="close-circle-linear"
+            />
           </div>
         </div>
       ) : null}
@@ -503,21 +496,19 @@ export function Header() {
       <div className="border-b border-border">
         <div
           className={cn(
-            "shell flex items-center gap-4 transition-[padding] duration-200",
+            "shell flex items-center gap-1 sm:gap-4 transition-[padding] duration-200",
             scrolled ? "py-2" : "py-3",
           )}
         >
-          <button
+          <IconButton
+            className="lg:hidden"
             ref={menuButtonRef}
-            type="button"
             onClick={() => setMobileNav(true)}
-            aria-label="Open navigation menu"
             aria-expanded={mobileNav}
             aria-controls="mobile-navigation"
-            className="grid h-11 w-11 place-items-center rounded-lg text-ink-800 transition-colors hover:bg-stage focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
-          >
-            <Icon name="hamburger-menu-linear" className="h-6 w-6" />
-          </button>
+            label="Open navigation menu"
+            icon="hamburger-menu-linear"
+          />
 
           <div
             className={cn(
@@ -563,7 +554,7 @@ export function Header() {
               <Link
                 to="/account"
                 aria-label="Your account"
-                className="grid h-10 w-10 place-items-center rounded-lg text-brand-500 hover:text-brand-700"
+                className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-brand-500 hover:text-brand-700"
               >
                 <Icon name="user-circle-bold" className="h-[22px] w-[22px]" />
               </Link>
@@ -571,7 +562,7 @@ export function Header() {
               <Link
                 to="/auth"
                 aria-label="Sign in"
-                className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-semibold text-ink-800 hover:text-brand-500"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-semibold text-ink-800 hover:text-brand-500"
               >
                 <Icon name="user-circle-linear" className="h-[22px] w-[22px]" />
                 <span className="hidden sm:inline">Sign in</span>
@@ -580,14 +571,14 @@ export function Header() {
             <Link
               to={signedIn ? "/account/saved" : "/auth"}
               aria-label="Saved products"
-              className="hidden h-10 w-10 place-items-center rounded-lg text-ink-800 hover:text-brand-500 sm:grid"
+              className="hidden h-11 w-11 shrink-0 place-items-center rounded-lg text-ink-800 hover:text-brand-500 sm:grid"
             >
               <Icon name="heart-linear" className="h-[22px] w-[22px]" />
             </Link>
             <Link
               to="/cart"
               aria-label="Basket"
-              className="relative grid h-10 w-10 place-items-center rounded-lg text-ink-800 hover:text-brand-500"
+              className="relative grid h-11 w-11 shrink-0 place-items-center rounded-lg text-ink-800 hover:text-brand-500"
             >
               <Icon name="cart-large-2-linear" className="h-[22px] w-[22px]" />
               {count > 0 ? (
@@ -739,11 +730,12 @@ export function Header() {
 
       {mobileNav ? (
         <div className="fixed inset-0 z-[70] lg:hidden" role="presentation">
-          <button
+          <Button
+            variant="ghost"
             type="button"
             aria-label="Close navigation menu"
             onClick={closeMobileNav}
-            className="absolute inset-0 bg-ink-900/55"
+            className="absolute inset-0 rounded-none bg-ink-900/55 hover:bg-ink-900/55"
           />
           <aside
             ref={drawerRef}
@@ -751,19 +743,16 @@ export function Header() {
             role="dialog"
             aria-modal="true"
             aria-label="Navigation menu"
-            className="absolute inset-y-0 left-0 flex w-[min(92vw,390px)] flex-col bg-surface shadow-[12px_0_32px_-16px_rgba(5,5,38,0.45)]"
+            className="absolute inset-y-0 left-0 flex w-[min(92vw,390px)] flex-col bg-surface shadow-lg"
           >
             <div className="flex items-center justify-between border-b border-border px-4 py-3">
               <Wordmark />
-              <button
+              <IconButton
                 ref={closeButtonRef}
-                type="button"
                 onClick={closeMobileNav}
-                aria-label="Close navigation menu"
-                className="grid h-11 w-11 place-items-center rounded-lg text-ink-800 transition-colors hover:bg-stage focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <Icon name="close-square-linear" className="h-6 w-6" />
-              </button>
+                label="Close navigation menu"
+                icon="close-square-linear"
+              />
             </div>
 
             <div className="flex-1 overflow-y-auto overscroll-contain px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-4">
@@ -823,7 +812,7 @@ export function Header() {
                   <Link
                     to="/categories"
                     onClick={closeMobileNav}
-                    className="text-xs font-semibold text-brand-500 hover:underline"
+                    className="inline-flex min-h-11 items-center text-xs font-semibold text-brand-700 hover:underline"
                   >
                     View all
                   </Link>
@@ -873,7 +862,7 @@ export function Header() {
                         // eslint-disable-next-line @typescript-eslint/no-explicit-any
                         to={item.to as any}
                         onClick={closeMobileNav}
-                        className="flex min-h-12 items-center gap-2.5 rounded-lg bg-ink-900 px-3 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-ink-800 active:bg-ink-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-300"
+                        className="flex min-h-12 min-w-0 items-center gap-2.5 rounded-lg bg-stage px-3 py-2.5 text-sm font-semibold text-ink-800 transition-colors hover:bg-brand-100 active:bg-brand-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         <Icon name={item.icon} className="h-5 w-5 shrink-0" />
                         {item.label}
